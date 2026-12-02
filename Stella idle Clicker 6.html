@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stella idle Clicker</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1226;--pn:#181d3d;--ln:#2b3369;--tx:#e3e8ff;--mu:#8e98d0;--ac:#7fe0c8;--au:#ffcf5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "DotGothic16","MS Gothic",monospace;font-variant-numeric:tabular-nums;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--au);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:16px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:340px minmax(0,1fr)}}
+h1{font-size:15px;margin:0;color:var(--mu);font-weight:700}
+.big{font-size:clamp(34px,8vw,48px);font-weight:900;line-height:1.1;margin:6px 0 0;color:var(--au);word-break:break-all}
+.sub{color:var(--mu);margin:2px 0 14px}
+#star{position:relative;display:block;margin:10px auto 18px;width:220px;height:220px;border:0;padding:0;background:none;filter:drop-shadow(0 0 22px #ffcf5c66);transition:transform .06s}#star svg{width:100%;height:100%;display:block;pointer-events:none}
+#star:active{transform:scale(.94)}
+#star span{position:absolute;inset:0;display:grid;place-items:center;color:#4a2a05;font-weight:900;font-size:22px}
+.fl{position:fixed;pointer-events:none;color:var(--au);font-weight:700;animation:up .9s ease-out forwards;z-index:5}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fl{animation:none;opacity:.8}#star{transition:none}}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;font-size:13px;color:var(--mu)}
+.box b{color:var(--tx)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+nav button,.bm button{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:6px 12px}
+nav button[aria-pressed=true],.bm button[aria-pressed=true]{background:var(--ac);color:#06241d;border-color:var(--ac);font-weight:700}
+.bm{display:flex;gap:6px;margin-bottom:10px;align-items:center;color:var(--mu);font-size:13px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.row h3{margin:0;font-size:15px}.row p{margin:0;color:var(--mu);font-size:12.5px}
+.row .buy{grid-row:1/3;grid-column:2;min-width:112px;background:var(--ac);color:#06241d;border:0;border-radius:8px;padding:8px;font-weight:700;text-align:center}
+.row .buy:disabled{background:#262d5c;color:#6c76b0;cursor:not-allowed}
+.row.done{opacity:.55}.row.lock{opacity:.4}
+.row.gold{border-color:var(--au)}
+#g{position:fixed;z-index:6;border:0;border-radius:50%;width:56px;height:56px;background:radial-gradient(circle,#fff,#ffcf5c);box-shadow:0 0 30px var(--au);font-size:26px;color:#7a4a00}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#000c;border:1px solid var(--ln);padding:8px 14px;border-radius:10px;z-index:7;max-width:90vw;display:none}
+textarea{width:100%;height:90px;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px;font:12px monospace}
+.btn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px 14px;margin:6px 6px 0 0}
+/* ドット絵スタイル */
+body{background-image:radial-gradient(#ffffff1c 1.2px,transparent 1.3px);background-size:18px 18px;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
+b,h1,h3,.big,button{font-weight:400}
+button,textarea{font-family:inherit;border-radius:0}
+button:active{transform:translateY(2px)}
+.row,.box,nav button,.bm button,.btn,.row .buy,#toast,textarea{border:0;border-radius:0;box-shadow:0 -3px 0 var(--ln),0 3px 0 var(--ln),-3px 0 0 var(--ln),3px 0 0 var(--ln)}
+.row .buy{box-shadow:0 -3px 0 #06241d,0 3px 0 #06241d,-3px 0 0 #06241d,3px 0 0 #06241d}
+nav button[aria-pressed=true],.bm button[aria-pressed=true]{box-shadow:0 -3px 0 #fff,0 3px 0 #fff,-3px 0 0 #fff,3px 0 0 #fff}
+.row.gold,#pm{box-shadow:0 -3px 0 var(--au),0 3px 0 var(--au),-3px 0 0 var(--au),3px 0 0 var(--au)}
+.row{margin:3px 3px 14px}.box{margin:3px 3px 10px}nav{gap:12px;margin:3px}.bm{gap:12px;margin:3px 3px 14px}
+#pm{width:calc(100% - 6px)!important;margin:3px 3px 13px!important}
+textarea{width:calc(100% - 6px);margin:3px}.btn{margin:10px 10px 0 3px}
+.row p,.box,.bm,.sub{font-size:16px}.row .buy{min-width:128px}
+.big{font-size:32px;text-shadow:4px 4px 0 #7a4a00;letter-spacing:.04em}@media(min-width:420px){.big{font-size:48px}}
+.fl{text-shadow:2px 2px 0 #000;font-size:18px}
+#star{filter:drop-shadow(6px 6px 0 #0a0620)}
+#g{border-radius:0;box-shadow:0 0 0 4px #7a4a00,0 0 30px var(--au)}
+[hidden]{display:none!important}
+select{font:inherit;background:var(--bg);color:var(--tx);border:0;border-radius:0;box-shadow:0 0 0 3px var(--ln);padding:4px 6px;max-width:100%}
+#p-cos .btn{margin:8px 10px 0 3px}#p-cos .btn[aria-pressed=true]{background:var(--ac);color:#06241d}
+#p-sk .btn[aria-pressed=true],#p-ach .btn[aria-pressed=true],#p-wr .btn[aria-pressed=true]{background:var(--ac);color:#06241d}#p-wr .btn,#p-ms .btn{margin:6px 8px 0 3px}
+.cmt{position:fixed;z-index:6;left:-60px;border:0;background:none;font-size:34px;animation:cmfly 7s linear forwards;filter:drop-shadow(0 0 8px #9cf)}@keyframes cmfly{to{left:100vw}}
+.mt{position:fixed;top:-40px;z-index:6;border:0;background:none;font-size:26px;color:#fff;animation:mfall 5s linear forwards;filter:drop-shadow(0 0 6px #8cf)}@keyframes mfall{to{top:105vh;transform:translateX(-140px)}}
+.ufo{position:fixed;z-index:6;left:-60px;border:0;background:none;font-size:36px;animation:ufo 10s ease-in-out forwards}@keyframes ufo{0%{left:-60px;transform:translateY(0)}25%{transform:translateY(80px)}50%{transform:translateY(-40px)}75%{transform:translateY(60px)}100%{left:100vw;transform:translateY(0)}}
+@keyframes orb{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.mt{animation:none;top:30%}.ufo{animation:none;left:50%}}
+#p-pk .buy,#p-rk .btn{margin-top:4px}#p-rk .btn{margin:6px 8px 0 3px}@media(prefers-reduced-motion:reduce){.cmt{animation:none;left:40%}}#p-ach .btn,#p-ex .btn{margin:6px 8px 0 3px}
+#au .btn{margin:10px 10px 0 3px}#au .btn[aria-pressed=true]{background:var(--ac);color:#06241d}
+</style></head><body>
+<canvas id='bg' style='position:fixed;inset:0;width:100%;height:100%;z-index:-1'></canvas><main>
+<section>
+<h1>Stella idle Clicker</h1>
+<div class="big" id="d">0</div>
+<p class="sub" id="ps">毎秒 0</p>
+<button id="star" aria-label="星を磨く"></button>
+<button class="btn" id="pm" hidden style="width:100%;margin:0 0 10px;border-color:var(--au);color:var(--au);font-weight:700"></button><div class="box" id="st"></div><div class="box" id="au" hidden></div>
+</section>
+<section>
+<nav id="tabs"></nav>
+<div id="p-gen"><div class="bm" id="bm">購入数</div><div id="gens"></div></div>
+<div id="p-up" hidden></div>
+<div id="p-pre" hidden></div>
+<div id="p-inf" hidden></div><div id="p-eter" hidden></div><div id="p-uni" hidden></div><div id="p-cos" hidden></div><div id="p-rp" hidden></div><div id="p-asc" hidden></div><div id="p-ex" hidden></div><div id="p-sk" hidden></div><div id="p-cm" hidden></div><div id="p-bb" hidden></div><div id="p-ms" hidden></div><div id="p-sh" hidden></div><div id="p-wr" hidden></div><div id="p-cp" hidden></div><div id="p-pk" hidden></div><div id="p-rk" hidden></div><div id="p-cx" hidden></div><div id="p-so" hidden></div><div id="p-ach" hidden></div>
+<div id="p-sv" hidden>
+<p class="sub">進行状況はこのブラウザに自動保存されます。別の端末へ移すときは書き出して貼り付けてください。</p>
+<textarea id="ta" aria-label="セーブデータ"></textarea><br>
+<button class="btn" id="ex">書き出す</button><button class="btn" id="im">読み込む</button><button class="btn" id="rs">全消去</button>
+</div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const U4=['','万','億','兆','京','垓','𥝱','穣','溝','澗','正','載','極'];
+const f=x=>{if(!isFinite(x))return x>0?'1.79e308+':'0';if(x<1e4)return x<100&&x%1?x.toFixed(1):Math.floor(x)+'';const i=Math.floor(Math.log10(x)/4);return i>12?x.toExponential(2).replace('e+','e'):(x/1e4**i).toFixed(2)+U4[i]};
+const G=[['星屑拾い',15,.1],['流星網',100,1],['彗星鉱山',1100,8],['月の精錬炉',12e3,47],['恒星鍛造所',13e4,260],['銀河紡績',14e5,1400],['星雲工場',2e7,7800],['宇宙卵',33e7,44e3],['時の砂時計',51e8,26e4]];
+const MS=[25,50,100,200,400];
+['星海の渦','暗黒物質炉','重力井戸','事象の地平線','銀河団の鍛冶場','真空の泉','次元の織機','因果の織機','多元宇宙の種','時空の織り手','原初の炎','無限の蓄音機','虚空の図書館','星々の記憶','創世の槌','終焉の砂'].forEach((n,k)=>G.push([n,5.1e9*40**(k+1),2.6e5*30**(k+1)]));
+{const P1=['星','月','陽','銀河','虚空','時','因果','原初','終焉','無限','創世','暗黒','光','夢','記憶','運命','魂','幻','神','宇宙','次元','混沌','秩序','永遠'],S1=['炉','工房','塔','泉','織機','炎','庭','門'];for(let t=17;t<=191;t++){const k=t-17;G.push([P1[k%24]+'の'+S1[Math.floor(k/24)],5.1e9*40**16*30**(t-16),2.6e5*30**16*25**(t-16)])}}
+const UP=[
+{id:'c1',n:'指先の熱',d:'クリック ×2',c:200,v:()=>1,t:'c',m:2},
+{id:'c2',n:'磨き布',d:'クリック ×5',c:1e5,v:()=>S.all>=2e4,t:'c',m:5},
+{id:'cp',n:'共鳴',d:'クリックが毎秒産出の3%も生む',c:5e4,v:()=>S.all>=1e4,t:'cp'},
+{id:'g1',n:'星の羅針盤',d:'全体 ×1.5',c:5e3,v:()=>S.all>=1e3,t:'G',m:1.5},
+{id:'g2',n:'工房の拡張',d:'全体 ×2',c:2e6,v:()=>S.all>=4e5,t:'G',m:2},
+{id:'g3',n:'二重螺旋',d:'全体 ×3',c:5e8,v:()=>S.all>=1e8,t:'G',m:3},
+{id:'g4',n:'銀河の潮汐',d:'全体 ×5',c:1e11,v:()=>S.all>=2e10,t:'G',m:5},
+{id:'g5',n:'因果の歯車',d:'全体 ×10',c:3e13,v:()=>S.all>=6e12,t:'G',m:10}];
+G.slice(0,25).forEach((g,i)=>{UP.push({id:'a'+i,n:g[0]+'の改良',d:g[0]+' ×3',c:g[1]*15,v:()=>S.n[i]>=1,t:'g',i,m:3},{id:'b'+i,n:g[0]+'の極意',d:g[0]+' ×3',c:g[1]*3e3,v:()=>S.n[i]>=10,t:'g',i,m:3})});
+const PU=[['初期星屑','超新星のあと、星屑1億から再開',1],['黄金の星','黄金の星の出現間隔が半分',3],['自動購入','施設を毎秒1基ずつ自動で買い足す',5],['星の記憶','全体 ×2',10],['指の達人','クリック ×10',20],['時間旅行','放置の稼ぎが100%反映(通常は50%)',50]];
+const A=[];
+[1e3,1e6,1e9,1e12,1e15,1e18].forEach(v=>A.push(['星屑の山 '+f(v),'累計で星屑を'+f(v)+'集める',()=>S.all>=v]));
+[100,1e3,1e4].forEach(v=>A.push(['クリック職人 '+v,'星を'+v+'回磨く',()=>S.clicks>=v]));
+[50,200,500,1000].forEach(v=>A.push(['施設 '+v+'基','施設を合計'+v+'基持つ',()=>S.n.reduce((a,b)=>a+b,0)>=v]));
+[1,5,20].forEach(v=>A.push(['超新星 '+v+'回','超新星を'+v+'回起こす',()=>S.runs>=v]));
+[1,10,50].forEach(v=>A.push(['黄金の星 '+v,'黄金の星を'+v+'個つかまえる',()=>S.gold>=v]));
+[1,10,100,500].forEach(v=>A.push(['インフィニティ '+v,'インフィニティに通算'+v+'回到達する',()=>S.infAll>=v]));
+[1,1e3,1e30,1e100].forEach(v=>A.push(['新星の輝き '+f(v),'新星ポイントを'+f(v)+'まで貯める',()=>S.ilMax>=Math.log10(v)]));
+[1,5,20].forEach(v=>A.push(['エタニティ '+v,'エタニティに'+v+'回到達する',()=>S.eter>=v]));
+A.push(['限界突破','星屑が1e308に到達する',()=>S.tl>=308],['増幅の達人','新星の増幅をLv100にする',()=>S.amp>=100]);
+let T={};const R=(a,b,s)=>{const o=[];for(let k=a;k<=b;k+=s)o.push(k);return o},E=k=>10**k;
+const mk=(c,d,vs,fn,fm=f)=>vs.forEach(v=>A.push([c+' '+fm(v),d.replace('#',fm(v)),()=>fn(v)]));
+mk('星屑の大海','累計で星屑を#集める',R(21,306,3).map(E),v=>S.all>=v);
+mk('産出の奔流','毎秒の産出が#に達する',R(4,300,4).map(E),v=>T.dps>=v);
+mk('倍率の塔','全体倍率が×#に達する',R(4,288,4).map(E),v=>T.gm>=v);
+mk('指先の閃光','1回のクリックで#稼ぐ',R(3,150,3).map(E),v=>T.cv>=v);
+mk('星核の山','星核を累計#個集める',R(1,141,4).map(E),v=>S.cl>=Math.log10(v));
+mk('新星の海','新星ポイントを#まで貯める',R(5,305,10).map(E),v=>S.ilMax>=Math.log10(v));
+G.slice(0,9).forEach((g,i)=>mk(g[0]+'の主','#基の'+g[0]+'を同時に所持する',[10,25,50,100,150,200,300,400,500,750,1000],v=>S.n[i]>=v,v=>v));
+mk('クリック職人','星を#回磨く',[3e4,1e5,3e5,1e6,3e6,1e7,3e7,1e8,3e8,1e9],v=>S.clicks>=v);
+mk('施設の王国','施設を合計#基持つ',[1500,2000,3000,5000,7500,1e4],v=>S.n.reduce((a,b)=>a+b,0)>=v);
+mk('超新星の使い手','超新星を#回起こす',[50,100,200,500,1e3,2e3,5e3,1e4],v=>S.runs>=v,v=>v);
+mk('黄金の収集家','黄金の星を#個つかまえる',[100,200,500,1e3,2e3,5e3],v=>S.gold>=v,v=>v);
+mk('無限の旅人','インフィニティに通算#回到達する',[1e3,2500,5e3,1e4],v=>S.infAll>=v,v=>v);
+mk('増幅の極み','新星の増幅をLv#にする',[10,25,50,150,200,250,300,350,400,440],v=>S.amp>=v,v=>v);
+mk('新星の蔵','新星の強化を#個取得する',[1,2,3,4,5,6],v=>Object.keys(S.ipu).length>=v,v=>v);
+mk('永遠の旅人','エタニティに#回到達する',[50,100,250,500,1e3],v=>S.eter>=v,v=>v);
+mk('超新星の輝き','超新星ポイントを#まで貯める',[1,10,100,1e3,1e4,1e6,1e9,1e12,1e20,1e50,1e100,1e200,1e300],v=>S.elMax>=Math.log10(v));
+mk('超新星の増幅','超新星の増幅をLv#にする',[1,5,10,25,50,100,200,300,400],v=>S.eamp>=v,v=>v);
+mk('永遠の蔵','エタニティの強化を#個取得する',[1,2,3],v=>Object.keys(S.epu).length>=v,v=>v);
+mk('実績コレクター','実績を#個解放する',[50,100,150,200,250,300,350,400,450,500,550],v=>Object.keys(S.ach).length>=v,v=>v);
+mk('時を紡ぐ者','合計#時間遊ぶ',[1,2,5,10,24,48,72,100,150,200,300,500,750,1e3,2e3],v=>S.pt>=v*3600,v=>v);
+A.push(['完全制覇','ほかのすべての実績を解放する',()=>Object.keys(S.ach).length>=A.length-1]);
+G.slice(9,25).forEach((g,j)=>mk(g[0]+'の覇者','#基の'+g[0]+'を同時に所持する',[50,200,1000],v=>S.n[j+9]>=v,v=>v));
+mk('新星の大蔵','新星の強化を#個取得する',[10,20,30,40,48],v=>Object.keys(S.ipu).length>=v,v=>v);
+mk('永遠の大蔵','エタニティの強化を#個取得する',[5,10,15,22],v=>Object.keys(S.epu).length>=v,v=>v);
+mk('超新星の光','超新星ポイントを1e#まで貯める',R(400,2400,200),v=>S.elMax>=v,v=>v);
+mk('永遠の宝物殿','エタニティの強化を#個取得する',[30,40,50],v=>Object.keys(S.epu).length>=v,v=>v);
+mk('惑星の開拓者','惑星を#個解放する',[1,3,5,8],v=>S.pls.filter(x=>x).length>=v,v=>v);
+mk('星座の観測者','星座を#個発見する',[1,4,8,12],v=>S.cons.filter(x=>x).length>=v,v=>v);
+mk('星座の達人','星座のLvを合計#にする',[10,30,60,100],v=>S.cons.reduce((a,b)=>a+b,0)>=v,v=>v);
+mk('闇の底','ブラックホール質量が#に達する',[1e10,1e50,1e100,1e200,1e300],v=>S.bh>=v);
+mk('暗黒の宝庫','暗黒物質を#持つ',[1e3,1e6,1e9,1e12,1e15],v=>S.dml>=Math.log10(v));
+mk('銀河の主','銀河のLvを合計#にする',[5,25,50,100,150],v=>S.gx.reduce((a,b)=>a+b,0)>=v,v=>v);
+mk('銀河団','銀河を#個形成する',[1,3,6],v=>S.gx.filter(x=>x).length>=v,v=>v);
+mk('星屑の限界','今回の累計星屑を1e#に到達させる',[350,400,500,700,1000,1500,2000],v=>S.tl>=v,v=>v);
+mk('新星の深淵','新星ポイントを1e#まで貯める',[400,600,800,1200,1600,2000],v=>S.ilMax>=v,v=>v);
+mk('ユニティの深淵','ユニティポイントを1e#まで貯める',[100,200,300,400,600],v=>S.ulMax>=v,v=>v);
+mk('星核の大海','星核を累計1e#個集める',R(150,1000,50),v=>S.cl>=v,v=>v);
+mk('惑星の大航海','惑星を#個解放する',[12,16],v=>S.pls.filter(x=>x).length>=v,v=>v);
+mk('星座の大観測','星座を#個発見する',[18,24],v=>S.cons.filter(x=>x).length>=v,v=>v);
+mk('星座の極み','星座のLvを合計#にする',[150,200,240],v=>S.cons.reduce((a,b)=>a+b,0)>=v,v=>v);
+mk('銀河の大集団','銀河を#個形成する',[9,12],v=>S.gx.filter(x=>x).length>=v,v=>v);
+mk('銀河の覇者','銀河のLvを合計#にする',[200,250,300],v=>S.gx.reduce((a,b)=>a+b,0)>=v,v=>v);
+mk('終わりなき道','無限強化のLvを合計#にする',[10,100,1000,1e4,1e5],v=>Object.values(S.rl).flat().reduce((a,b)=>a+b,0)>=v);
+G.slice(25).forEach((g,j)=>mk(g[0]+'の頂','#基の'+g[0]+'を同時に所持する',[100],v=>S.n[j+25]>=v,v=>v));
+mk('神速のインフィニティ','インフィニティに#秒以内で到達する',[3600,1800,900,600,300,120,60,30,10],v=>S.fastInf<=v,v=>v);
+A.push(['無血のインフィニティ','超新星を一度も起こさずにインフィニティに到達する',()=>S.noNova==1]);
+mk('神速のエタニティ','エタニティに#秒以内で到達する',[7200,3600,1800,600,300,60],v=>S.fastEter<=v,v=>v);
+mk('神速のユニティ','ユニティに#秒以内で到達する',[86400,43200,21600,7200,3600],v=>S.fastUni<=v,v=>v);
+mk('星屑の極限','今回の累計星屑を1e#に到達させる',[3000,5000,1e4,2e4],v=>S.tl>=v,v=>v);
+mk('新星の極限','新星ポイントを1e#まで貯める',[3000,5000,1e4],v=>S.ilMax>=v,v=>v);
+mk('ユニティの極限','ユニティポイントを1e#まで貯める',[1000,2000,5000,1e4],v=>S.ulMax>=v,v=>v);
+mk('星核の極限','星核を累計1e#個集める',[2000,5000,1e4],v=>S.cl>=v,v=>v);
+A.push(['全強化・新星','新星の強化をすべて取得する',()=>Object.keys(S.ipu).length>=IPU.length],['全強化・超新星','超新星の強化をすべて取得する',()=>Object.keys(S.pu).length>=PU.length],['全強化・エタニティ','エタニティの強化をすべて取得する',()=>Object.keys(S.epu).length>=EPU.length],['全強化・ユニティ','ユニティの強化をすべて取得する',()=>Object.keys(S.unu).length>=UNU.length]);
+['pu','inf','eter','uni'].forEach((g,k)=>{const nm=['超新星','インフィニティ','エタニティ','ユニティ'][k];mk(nm+'の果て',nm+'の無限強化のLvを合計#にする',[1000,1e4],v=>S.rl[g].reduce((a,b)=>a+b,0)>=v,v=>v)});
+mk('星座の果て','星座のLvを合計#にする',[500,1000,5000,1e4,1e5],v=>S.cons.reduce((a,b)=>a+b,0)>=v,v=>v);
+mk('銀河の果て','銀河のLvを合計#にする',[500,1000,5000,1e4,1e5],v=>S.gx.reduce((a,b)=>a+b,0)>=v,v=>v);
+mk('不屈のクリッカー','星を#回磨く',[1e10,1e11,1e12],v=>S.clicks>=v);
+mk('黄金の猶人','黄金の星を#個つかまえる',[1e4,2e4],v=>S.gold>=v,v=>v);
+mk('超新星の王','超新星を#回起こす',[2e4,5e4,1e5],v=>S.runs>=v,v=>v);
+mk('無限の王','インフィニティに通算#回到達する',[2e4,5e4,1e5],v=>S.infAll>=v,v=>v);
+mk('永遠の王','エタニティに#回到達する',[2500,5000,1e4],v=>S.eter>=v,v=>v);
+mk('統一の王','ユニティに#回到達する',[1000,2500,5000,1e4],v=>S.uni>=v,v=>v);
+mk('永き旅路','合計#時間遊ぶ',[3000,5000,1e4],v=>S.pt>=v*3600,v=>v);
+while(A.length<1000)A.push(['星の記録 '+(A.length+1),'合計'+(A.length*10)+'時間遊ぶ',(n=>()=>S.pt>=n*36000)(A.length)]);
+A.splice(1000);
+mk('ユニティの旅人','ユニティに#回到達する',[1,5,10,25,50,100,250,500],v=>S.uni>=v,v=>v);
+mk('ユニティの輝き','ユニティポイントを#まで貯める',[1,1e3,1e10,1e30,1e100,1e200],v=>S.ulMax>=Math.log10(v));
+mk('ユニティの蔵','ユニティの強化を#個取得する',[5,10,20,30,40],v=>Object.keys(S.unu).length>=v,v=>v);
+mk('ユニティの増幅','ユニティの増幅をLv#にする',[10,50,100,200,300,440],v=>S.uamp>=v,v=>v);
+const K='stardust-kobo-1';
+const def=()=>({d:0,t:0,all:0,n:G.map(_=>0),up:{},core:0,sp:0,pu:{},clicks:0,ach:{},runs:0,gold:0,last:Date.now(),buff:{},ip:0,inf:0,infAll:0,ipMax:0,amp:0,ipu:{},ep:0,eter:0,eamp:0,epu:{},pt:0,epMax:0,off:{},el:-9,elMax:-9,un:0,uni:0,unMax:0,uamp:0,unu:{},bh:0,dm:0,pls:[0,0,0,0,0,0,0,0],plc:[-1,-1,-1,-1,-1,-1,-1,-1],cons:[0,0,0,0,0,0,0,0,0,0,0,0],bhAuto:false,gx:[0,0,0,0,0,0],tl:-9,itg:308,il:-9,ilMax:-9,ul:-9,ulMax:-9,cl:-9,spl:-9,rl:{pu:[0,0,0],inf:[0,0,0],eter:[0,0,0],uni:[0,0,0],asc:[0,0,0]},rt:0,rn:0,fastInf:1e12,noNova:0,rtE:0,fastEter:1e12,rtU:0,fastUni:1e12,dml:-9,coin:0,cmCaught:0,ms:{},stage:1,stageMax:1,ehl:-9,emax:-9,kills:0,sAuto:true,atkcd:0,sbuff:{},shl:Array(10).fill(0),shopN:0,de:0,pk:{a:{},s:{},t:{},n:{},l:{},w:{}},rk:[],meteors:0,ufos:0,bl:-9,blMax:-9,bamp:0,bbu:{},bbn:0,cpl:-9,cplMax:-9,cpu:{},cpn:0,camp:0,asu:{},bhu:{},tech:{},rel:Array(60).fill(0),exc:0,rsp:0,skin:0,title:0,dlMax:-9,gmMax:-9,dmMax:-9,al:-9,alMax:-9,asc:0,aamp:0,achN:0});
+let S=def(),bm=1,tab='gen',armed=0,offMsg='';
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(def(),JSON.parse(r))}catch(e){}
+S.n=G.map((_,i)=>S.n[i]||0);if(S.ep>0){S.el=Math.max(S.el,Math.log10(S.ep));S.ep=0}if(S.epMax>0)S.elMax=Math.max(S.elMax,Math.log10(S.epMax));if(S.t>0&&S.tl<=-9)S.tl=Math.log10(S.t);if(S.ip>0){S.il=Math.max(S.il,Math.log10(S.ip));S.ip=0}if(S.ipMax>0)S.ilMax=Math.max(S.ilMax,Math.log10(S.ipMax));if(S.un>0){S.ul=Math.max(S.ul,Math.log10(S.un));S.un=0}if(S.unMax>0)S.ulMax=Math.max(S.ulMax,Math.log10(S.unMax));if(S.core>0){S.cl=Math.max(S.cl,Math.log10(S.core));S.core=0}if(S.sp>0){S.spl=Math.max(S.spl,Math.log10(S.sp));S.sp=0}if(S.dm>0){S.dml=Math.max(S.dml,Math.log10(S.dm));S.dm=0}
+const now=()=>Date.now();
+const genM=i=>{let m=2**MS.filter(x=>S.n[i]>=x).length*(i<9?EFo.gl:EFo.gh);GU=GU||G.map((_,j)=>UP.filter(u=>u.t=='g'&&u.i===j));for(const u of GU[i])if(S.up[u.id])m*=u.m;return m};
+const gM=()=>{let m=10**(3*coreL())*(1+(.02+EFo.ab/100)*(S.achN||0));if(S.ipu[2])m*=1e10;m*=EFo.gm*10**(EFo.ge*Math.max(S.el,0)+.3*Math.max(S.al,0)+.5*Math.max(S.bl,0));m*=(1+Math.log10(1+S.bh))**(.5+EFo.bx);if(S.ipu[4])m*=10**(.3*Math.max(S.il,0));for(const u of UP)if(u.t=='G'&&S.up[u.id])m*=u.m;if(S.pu[3])m*=2;if(S.buff.x7>now())m*=7;return Math.min(m,1e290)};
+const dps=()=>Math.min(G.reduce((a,g,i)=>a+g[2]*S.n[i]*genM(i),0)*gM(),1e300);
+const cval=()=>{let m=1;for(const u of UP)if(u.t=='c'&&S.up[u.id])m*=u.m;if(S.pu[4])m*=10;if(S.buff.cl>now())m*=77;return(1+(S.up.cp?dps()*.03:0))*m*10**coreL()*EFo.cl};
+const cost=(i,k)=>G[i][1]*1.15**S.n[i]*(1.15**k-1)/.15/EFo.cd;
+const maxk=i=>Math.max(0,Math.floor(Math.log(1+Math.min(S.d/(G[i][1]*1.15**S.n[i])*EFo.cd*.15,1e300))/Math.log(1.15)));
+const kOf=i=>bm?bm:Math.max(1,maxk(i));
+const add=x=>{const C=1.7e308;if(!(x>=0))x=0;x=Math.min(x,C);S.d=Math.min(S.d+x,C);S.t=Math.min(S.t+x,C);S.all=Math.min(S.all+x,C)};
+const gain=()=>Math.min(Math.floor(Math.sqrt(S.t/1e9)*(S.ipu[5]?10:1)*EFo.cg),1e300);
+const $=id=>document.getElementById(id);
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)}
+function buy(i){const k=kOf(i),c=cost(i,k);if(S.d>=c){S.d-=c;S.n[i]+=k}}
+// 画面の骨組み
+const TB=[['gen','施設'],['up','強化'],['pre','超新星'],['inf','新星'],['eter','エタニティ'],['uni','ユニティ'],['cos','宇宙'],['rp','無限強化'],['asc','超越'],['ex','新要素'],['sk','スキン'],['cm','彗星'],['bb','ビッグバン'],['ms','ミッション'],['sh','ショップ'],['wr','攻撃'],['cp','崩壊'],['pk','宇宙施設'],['rk','探査'],['cx','図鑑'],['so','太陽系'],['ach','実績'],['sv','セーブ']];
+$('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" aria-pressed="${t[0]==tab}">${t[1]}</button>`).join('');
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;TB.forEach(x=>$('p-'+x[0]).hidden=x[0]!=t);[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));if(t=='sv')$('ta').value=''};
+$('bm').innerHTML='購入数'+[[1,'×1'],[10,'×10'],[100,'×100'],[0,'最大']].map(b=>`<button data-b="${b[0]}" aria-pressed="${b[0]==bm}">${b[1]}</button>`).join('');
+$('bm').onclick=e=>{const b=e.target.dataset.b;if(b==null)return;bm=+b;[...$('bm').querySelectorAll('button')].forEach(x=>x.setAttribute('aria-pressed',x.dataset.b==b))};
+$('gens').innerHTML=G.map((g,i)=>`<div class="row" id="r${i}"><h3>${g[0]} <span id="o${i}"></span></h3><p id="e${i}"></p><button class="buy" data-i="${i}"></button></div>`).join('');
+$('gens').onclick=e=>{const i=e.target.closest('.buy')?.dataset.i;if(i!=null)buy(+i)};
+// 強化
+let upKey='';
+function renderUp(){const l=UP.filter(u=>!S.up[u.id]&&u.v());const k=l.map(u=>u.id).join();if(k==upKey)return;upKey=k;
+$('p-up').innerHTML=l.length?l.map(u=>`<div class="row"><h3>${u.n}</h3><p>${u.d}</p><button class="buy" data-u="${u.id}">${f(u.c)}</button></div>`).join(''):'<p class="sub">いまある強化はすべて購入済みです。施設を増やすと新しい強化が現れます。</p>'}
+$('p-up').onclick=e=>{const id=e.target.dataset.u;if(!id)return;const u=UP.find(x=>x.id==id);if(S.d>=u.c){S.d-=u.c;S.up[id]=1;upKey=''}};
+// 超新星
+function renderPreOld(){const av=S.core-S.sp,g=gain();
+$('p-pre').innerHTML=`<div class="box" style="margin-bottom:10px">星を崩壊させると、施設と強化を失う代わりに<b>星核</b>を得ます。星核は1つにつき全体の産出を+10%し、下の永続強化にも使えます。<br>所持 <b>${f(S.core-S.sp)}</b>(累計 ${f(S.core)}) ／ 今回の獲得 <b>${g}</b></div>
+<div class="row gold"><h3>超新星を起こす</h3><p>${g>=1?'星核を'+g+'個得られます':'累計1億×10の星屑で最初の星核が得られます'}</p><button class="buy" id="nova" ${g<1?'disabled':''}>${armed?'本当に?':'起こす'}</button></div>`+
+PU.map((p,i)=>`<div class="row ${S.pu[i]?'done':''}"><h3>${p[0]}</h3><p>${p[1]}</p><button class="buy" data-p="${i}" ${S.pu[i]||av<p[2]?'disabled':''}>${S.pu[i]?'取得済み':'星核 '+f(p[2])}</button></div>`).join('')}
+$('p-pre').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+if(b.id=='nova'){if(!armed){armed=1;setTimeout(()=>{armed=0;renderPre()},3000);renderPre();return}armed=0;nova();return}
+const i=+b.dataset.p,p=PU[i];if(S.core-S.sp>=p[2]&&!S.pu[i]){S.sp+=p[2];S.pu[i]=1;renderPre()}};
+function nova(q){const g=gainL();S.cl=ladd(S.cl,g);S.runs++;S.rn++;S.d=Math.max(S.pu[0]?1e8:0,EFo.sd);S.t=S.d;S.tl=S.d>0?Math.log10(S.d):-9;S.n=G.map(_=>0);S.up={};S.buff={};upKey='';if(!q){renderPre();toast('超新星! 星核を'+fL(g)+'個得ました')}}
+// 実績
+let achN=-1;
+function renderAchOld(){const n=Object.keys(S.ach).length;if(n==achN)return;achN=n;
+$('p-ach').innerHTML=`<p class="sub">解放 ${n} / ${A.length}  (1つにつき全体 +2% → 現在 +${n*2}%)</p>`+A.map((a,i)=>`<div class="row ${S.ach[i]?'':'lock'}"><h3>${S.ach[i]?a[0]:'???'}</h3><p>${a[1]}</p></div>`).join('')}
+// 新星(インフィニティ)・エタニティ
+const IC=1e308,ipGain=()=>Math.floor(Math.min(5**S.amp*(S.epu[0]?1e6:1)*EFo.ip*10**(Math.max(0,Math.min(S.tl,3000)-308)/(50/(1+EFo.ov))),1.7e308)),epGain=()=>Math.floor(Math.min(5**S.eamp*EFo.ep,1.7e308));
+const coreStart=()=>Math.max(EFo.sc,S.epu[1]?1e30:S.ipu[0]?1e6:0);
+const coreStartL=()=>{const v=coreStart();return v>0?Math.log10(v):-9};
+const IPU=[['星核の種','インフィニティ後、星核1e6個から再開',3],['自動超新星','獲得できる星核が所持数以上になると自動で超新星',10],['新星の加速','全体 ×1e10',30],['自動インフィニティ','到達した瞬間に自動でインフィニティ',300],['新星の共鳴','全体 ×(新星ポイント+1)^0.3',1e3],['星核の奔流','超新星の星核獲得 ×10',1e4]];
+const EPU=[['新星の奔流','新星ポイント獲得 ×1e6',1],['星核の泉','インフィニティ後、星核1e30個から再開',5],['自動増幅','新星の増幅を毎秒自動で購入',20]];
+const KN={gm:['星の恵み','全体 ×#'],gl:['前半施設の祝福','前半9施設の産出 ×#'],gh:['後半施設の祝福','後半16施設の産出 ×#'],cl:['指先の祈り','クリック ×#'],cd:['値引きの星','施設の価格 1/#'],ip:['新星の贈り物','新星ポイント獲得 ×#'],cg:['星核の湧水','超新星の星核獲得 ×#'],gf:['黄金の呼び声','黄金の星の出現が#倍速い'],gb:['黄金の恵み','黄金の星の星屑量 ×#'],of:['夢見る工房','放置の稼ぎが100%反映'],sd:['星屑の蓄え','リセット後、星屑#から再開'],au:['自動強化','強化を毎秒、買える順に自動購入'],ak:['自動クリック','毎秒#回、自動でクリック'],ep:['永遠の贈り物','超新星ポイント獲得 ×#'],ge:['永遠の共鳴','全体 ×(超新星ポイント+1)^#'],ab:['実績の輝き','実績1個あたりの全体効果 +#%'],ai:['新星の自動購入','新星の強化を毎秒自動購入'],sc:['星核の泉','リセット後、星核#個から再開']};
+const gen=(kinds,vals,pre,cf)=>{const q={},o=[];let go=1,j=0;kinds.forEach(k=>q[k]=0);while(go){go=0;for(const k of kinds){const i=q[k];if(i<vals[k].length){go=1;q[k]++;const v=vals[k][i];o.push([pre+KN[k][0]+'ⅠⅡⅢⅣⅤⅥⅦⅧ'[i],KN[k][1].replace('#',typeof v=='string'?v:f(v)),cf(j++),k,v])}}}return o};
+IPU.push(...gen(['gm','cl','cd','ip','gl','gh','cg','ak','sd','gb','gf','of','au'],{gm:[1e3,1e6,1e10,1e15,1e22,1e30,1e40,1e50],gl:[1e5,1e12,1e25,1e45],gh:[1e5,1e12,1e25,1e45],cl:[1e3,1e8,1e15,1e25],cd:[10,1e3,1e6,1e12],ip:[2,5,10,100,1e4],cg:[10,1e3,1e6],gf:[2,4],gb:[10,1e3],of:[1],sd:[1e12,1e50],au:[1],ak:[10,100]},'',j=>+(10**(4+1.2*j+.11*j*j)).toPrecision(2)));
+EPU.push(...gen(['gm','ip','ep','ge','cd','ab','ai','sc'],{gm:[1e20,1e50,1e100,1e200],ip:[1e3,1e10,1e30,1e100],ep:[10,1e4],ge:[.5,1],cd:[1e20,1e50],ab:[1,3],ai:[1],sc:[1e60,1e100]},'極・',j=>+(10**(1+1.2*j+.12*j*j)).toPrecision(2)));
+PU.push(...gen(['gm','cl','cd','cg','gb','gf','sd','ak','ab','gl','gh'],{gm:[3,10,100,1e4,1e6],cl:[10,1e3],cd:[10,1e3],cg:[3,10],gb:[3,10],gf:[2],sd:[1e15],ak:[5],ab:[1],gl:[10],gh:[10]},'星核・',j=>+(10**(2+.9*j+.04*j*j)).toPrecision(2)));
+Object.assign(KN,{un:['ユニティの贈り物','ユニティポイント獲得 ×#'],ae:['自動エタニティ','1e308に届くと自動でエタニティ'],ki:['記憶の保存','エタニティ後も新星の強化を保持'],ke:['永遠の保存','ユニティ後もエタニティの強化を保持']});
+const UNU=gen(['gm','ip','ep','cd','cl','gl','gh','cg','ak','ab','gb','gf','sd','sc','ae','ki','ke','ge','un'],{gm:[1e5,1e15,1e30,1e60,1e100],ip:[1e5,1e20,1e50,1e100,1e150],ep:[10,1e3,1e6,1e10,1e20],cd:[1e30,1e60,1e100],cl:[1e20,1e50],gl:[1e20,1e50],gh:[1e20,1e50],cg:[1e6,1e12],ak:[1000],ab:[2,5],gb:[1e5],gf:[2],sd:[1e100],sc:[1e150],ae:[1],ki:[1],ke:[1],ge:[.5],un:[2,10,100]},'ユニ・',j=>+(10**(.5+.9*j+.07*j*j)).toPrecision(2));
+PU.push(...gen(['gm','gl','gh','cl','cd','cg','gb','gf','ip','sd','ak'],{gm:[1e8,1e12,1e20,1e30,1e45],gl:[1e3,1e8,1e15],gh:[1e3,1e8,1e15],cl:[1e5,1e10],cd:[1e6,1e12],cg:[100,1e4],gb:[100,1e4],gf:[2],ip:[2,10,100],sd:[1e30],ak:[20]},'核心・',j=>+(10**(2+.9*(j+19)+.04*(j+19)**2)).toPrecision(2)));
+EPU.push(...gen(['gm','ip','ep','ge','cl','gb','gf','ab','sc','un','ak'],{gm:[1e30,1e60,1e120],ip:[1e5,1e15,1e30,1e50],ep:[1e3,1e6,1e10,1e15,1e25,1e40],ge:[.5,1],cl:[1e50,1e100],gb:[1e10,1e50],gf:[2],ab:[5,10],sc:[1e200,1e250],un:[2,10,100],ak:[1e4]},'極限・',j=>+(63*(2466/63)**(j/27)).toFixed(1)).map(p=>{const l=p[2];p[2]=l<300?10**l:Infinity;p[5]=l;return p}));
+const PN=['水星','金星','地球','火星','木星','土星','天王星','海王星','冥王星','ケレス','エリス','ハウメア','マケマケ','セドナ','月','太陽'],PP=[1,1.25,1.5,1.75,2,2.5,3,4,5,6,7.5,9,11,14,18,25],PC=[50,1e3,2e4,5e5,1e7,2e8,5e9,1e11,3e12,1e14,5e15,2e17,1e19,5e20,2e22,1e24];
+const CON=[['おひつじ座','gm',1e3,'全体 ×'],['おうし座','cl',1e5,'クリック ×'],['ふたご座','gl',1e4,'前半9施設の産出 ×'],['かに座','gh',1e4,'後半16施設の産出 ×'],['しし座','ip',10,'新星ポイント獲得 ×'],['おとめ座','cd',100,'施設の価格 1/'],['てんびん座','cg',100,'星核獲得 ×'],['さそり座','gb',100,'黄金の星の星屑量 ×'],['いて座','gf',2,'黄金の星の出現速度 ×'],['やぎ座','ep',3,'超新星ポイント獲得 ×'],['みずがめ座','ak',5,'毎秒の自動クリック +'],['うお座','ab',1,'実績1個あたりの全体効果 +'],['オリオン座','gm',1e5,'全体 ×'],['カシオペヤ座','gl',1e8,'前半9施設の産出 ×'],['はくちょう座','gh',1e8,'後半16施設の産出 ×'],['こと座','cl',1e8,'クリック ×'],['わし座','ip',100,'新星ポイント獲得 ×'],['ケンタウルス座','ep',10,'超新星ポイント獲得 ×'],['おおぐま座','cg',1e3,'星核獲得 ×'],['こぐま座','un',2,'ユニティポイント獲得 ×'],['ペガスス座','dm',10,'暗黒物質の生成 ×'],['アンドロメダ座','gb',1e4,'黄金の星の星屑量 ×'],['ペルセウス座','ge',.05,'全体 ×(超新星ポイント)^'],['りゅう座','ak',50,'毎秒の自動クリック +']];
+const CD=i=>[1,2,5,10,25,60,150,400,1e3,3e3,1e4,3e4,1e5,3e5,1e6,3e6,1e7,3e7,1e8,3e8,1e9,3e9,1e10,3e10][i],CL=(i,l)=>CD(i)*3**l;
+const GX=[['天の川銀河','gm',10,'全体 ×'],['アンドロメダ銀河','ep',2,'超新星ポイント獲得 ×'],['さんかく座銀河','ip',3,'新星ポイント獲得 ×'],['大マゼラン雲','cl',100,'クリック ×'],['小マゼラン雲','cg',5,'星核獲得 ×'],['ソンブレロ銀河','dm',3,'暗黒物質の生成 ×'],['M87銀河','gm',100,'全体 ×'],['M51渦巻銀河','ip',10,'新星ポイント獲得 ×'],['回転花火銀河','ep',3,'超新星ポイント獲得 ×'],['ブラックアイ銀河','un',2,'ユニティポイント獲得 ×'],['風車銀河','cg',10,'星核獲得 ×'],['車輪銀河','dm',10,'暗黒物質の生成 ×']],GB=[1e5,1e8,1e11,1e14,1e17,1e20,1e24,1e28,1e32,1e36,1e40,1e44],gsyn=()=>1+.02*S.gx.reduce((a,b)=>a+b,0);
+const eff=(k,v,s)=>MUL.includes(k)?v**s:v*s;
+function cosFx(o){S.plc.forEach((c,p)=>{if(c<0||!S.pls[p]||!S.cons[c])return;const[,k,v]=CON[c],s=PP[p]*gsyn()*(1+.5*(S.cons[c]-1));if(MUL.includes(k)){o[k]*=v**s;o.L[k]=(o.L[k]||0)+s*Math.log10(v)}else o[k]+=v*s});S.gx.forEach((L,i)=>{if(L){const k=GX[i][1];o[k]*=GX[i][2]**L;o.L[k]=(o.L[k]||0)+L*Math.log10(GX[i][2])}});for(const k of MUL)o[k]=Math.min(o[k],k=='gm'?1e300:k=='cd'?1e60:1e200)}
+Object.assign(KN,{ov:['超過の増幅','1e308を超えた星屑のボーナス効率 +#']});
+IPU.push(...gen(['ip','ov','gl','gh','cl','cg','gb','sd','ge','ep'],{ip:[1e2,1e4,1e8,1e16],ov:[.5,1,2],gl:[1e60,1e100],gh:[1e60,1e100],cl:[1e60,1e120],cg:[1e20,1e50],gb:[1e20],sd:[1e200],ge:[.25],ep:[1e2,1e5]},'新星・',j=>+(10**(60+220*j/19)).toPrecision(2)));
+PU.push(...gen(['gm','gl','gh','cl','cg','gb','ip','ab','ak','sd','ov'],{gm:[1e50,1e80,1e120,1e160],gl:[1e30,1e60],gh:[1e30,1e60],cl:[1e30,1e60],cg:[1e10,1e30],gb:[1e30],ip:[1e3,1e6,1e10],ab:[3],ak:[100],sd:[1e100],ov:[.5]},'超核・',j=>+(10**(116+24*j/19)).toPrecision(2)));
+UNU.push(...gen(['gm','ip','ep','ov','un','cl','gl','gh','ge'],{gm:[1e100,1e150],ip:[1e50,1e100],ep:[1e30,1e60,1e100],ov:[1,2],un:[1e3,1e6],cl:[1e100],gl:[1e100],gh:[1e100],ge:[.5]},'ユニ極・',j=>+(10**(145+145*j/14)).toPrecision(2)));
+const LP=a=>a.map(p=>{const l=p[2];p[2]=l<300?10**l:Infinity;p[5]=l;return p});
+IPU.push(...LP(gen(['ip','ov','gm','cl','ep','ge','cg','ab'],{ip:[1e50,1e150,1e300,'1e500'],ov:[3,5],gm:[1e200,'1e400','1e800'],cl:[1e200,'1e400'],ep:[1e10,1e30,1e60],ge:[.25,.5],cg:[1e100,1e200],ab:[5,10]},'無限・',j=>+(290+910*j/19).toFixed(1))));
+UNU.push(...LP(gen(['gm','ip','ep','ov','un','ge'],{gm:[1e300,'1e600','1e1000'],ip:[1e300,'1e600'],ep:[1e100,1e200,1e300],ov:[4,8],un:[1e10,1e20,1e50],ge:[1,2]},'統一・',j=>+(295+1205*j/14).toFixed(1))));
+PU.push(...LP(gen(['gm','gl','gh','cl','cg','gb','ip','ab','ak','ov','ep'],{gm:[1e200,1e300,'1e400'],gl:[1e100,1e200],gh:[1e100,1e200],cl:[1e100,1e200],cg:[1e50,1e100],gb:[1e60,1e100],ip:[1e20,1e50,1e100],ab:[5],ak:[1000],ov:[1],ep:[1e5]},'超越・',j=>+(142+108*j/19).toFixed(1))));
+const RP={pu:[['核の増幅','cg',2,3,.5,'星核獲得 ×'],['核の共鳴','gm',3,6,.7,'全体 ×'],['核の加速','cl',10,5,.9,'クリック ×']],inf:[['無限の積層','ip',3,20,.7,'新星ポイント獲得 ×'],['無限の奔流','gm',10,30,1.3,'全体 ×'],['無限の回廊','ep',2,50,1.2,'超新星ポイント獲得 ×']],eter:[['永遠の積層','ep',2,8,.8,'超新星ポイント獲得 ×'],['永遠の奔流','ip',1000,12,1.5,'新星ポイント獲得 ×'],['永遠の回廊','gm',1e5,20,2.2,'全体 ×']],uni:[['統一の積層','un',2,3,.6,'ユニティポイント獲得 ×'],['統一の奔流','ep',10,10,1.1,'超新星ポイント獲得 ×'],['統一の回廊','gm',1e10,20,2.4,'全体 ×']]};
+var EXR=0;
+Object.assign(KN,{dm:['暗黒の湧出','暗黒物質の生成 ×#'],ap:['超越の贈り物','超越ポイント獲得 ×#'],rs:['研究の加速','研究ポイント獲得 ×#'],bx:['ブラックホールの深化','ブラックホール倍率の指数 +#']});
+Object.assign(KN,{bb:['ビッグバンの贈り物','宇宙の種の獲得 ×#'],at:['攻撃力','攻撃力 ×#'],cx:['崩壊の贈り物','崩壊ポイント獲得 ×#'],cm:['彗星の導き','彗星の出現と報酬 ×#']});
+const BBU=LP(gen(['gm','ip','ep','un','ap','at','bb','ov','ge','ab','bx'],{gm:['1e500','1e1000','1e2000','1e4000','1e8000'],ip:['1e1000','1e3000','1e6000'],ep:['1e1000','1e3000'],un:['1e200','1e1000'],ap:[1e50,1e200,'1e1000'],at:[1e100,'1e500'],bb:[2,10,100,1e4,1e8],ov:[50,100,500],ge:[10],ab:[100,500],bx:[.5,1]},'宇宙・',j=>+(2+100*(j/29)**1.3).toFixed(1)));
+const CPU=LP(gen(['bx','dm','at','gm','ab','cx','ov'],{bx:[.1,.2,.3,.5],dm:[1e5,1e20,1e50,1e200],at:[1e3,1e10,1e30,1e80],gm:[1e50,1e100,1e300],ab:[10,20],cx:[10,1e3],ov:[5]},'崩壊・',j=>+(2+80*(j/19)**1.5).toFixed(1)));
+const AST=gen(['gm','cl','ip','ep','un','cg','gb','gf','dm','rs','at','cm'],{gm:[10,1e3,1e6,1e10,1e20,1e40],cl:[10,1e3,1e8,1e20],ip:[3,10,1e3,1e8],ep:[3,10,1e3,1e8],un:[2,3,10,100],cg:[3,10,100,1e4],gb:[10,1e3],gf:[2,3],dm:[10,1e3,1e8],rs:[10,1e3],at:[10,1e3,1e10],cm:[2,3]},'',j=>+(100*2.2**j).toPrecision(2));
+const STN=gen(['gm','gl','gh','cl','cd','ip','ep','cg','ab','ov'],{gm:[1e5,1e15,1e30,1e60,1e100],gl:[1e5,1e15,1e40],gh:[1e5,1e15,1e40],cl:[1e5,1e20,1e50],cd:[10,1e3,1e6],ip:[1e2,1e5,1e12],ep:[1e2,1e5,1e12],cg:[1e3,1e8],ab:[5,10,20],ov:[1,2]},'',j=>+(1e3*3**j).toPrecision(2));
+const SAT=LP(gen(['dm','bx','gm','at','rs','cx','ab','ge'],{dm:[1e3,1e10,1e30,1e100],bx:[.05,.1,.2],gm:[1e50,1e150,1e300,'1e600'],at:[1e20,1e60,1e200],rs:[1e3,1e10,1e30],cx:[10,1e3,1e10],ab:[5,10],ge:[.5,1]},'',j=>+(30+300*(j/23)**1.2).toFixed(1)));
+const NEB=gen(['gm','cl','ip','ep','un','cg','gb','dm'],{gm:[1e10,1e30,1e80,1e200],cl:[1e10,1e40,1e100],ip:[1e3,1e10,1e40,1e100],ep:[1e3,1e10,1e40],un:[10,1e4,1e20],cg:[1e5,1e20],gb:[1e5,1e20],dm:[1e5,1e20,1e60]},'',j=>+(10**(5+1.2*j)).toPrecision(2));
+const ALN=gen(['gm','ip','ep','un','ap','bb','ov','ab','cm'],{gm:[1e20,1e60,1e120,1e250],ip:[1e10,1e50,1e150],ep:[1e10,1e50,1e150],un:[1e3,1e10,1e50],ap:[1e5,1e20],bb:[10,1e4],ov:[5,20,100],ab:[20,50],cm:[5,50]},'',j=>+(10**(2+1.5*j)).toPrecision(2));
+const LAW=gen(['gm','ip','ep','un','ap','bb','at','cx','ge','ab','bx','ov'],{gm:[1e100,1e300,'1e600','1e1200','1e2400','1e5000'],ip:['1e300','1e1000','1e3000'],ep:['1e300','1e1000','1e3000'],un:[1e100,'1e500'],ap:[1e50,'1e300'],bb:[1e10,1e50],at:[1e100,'1e500'],cx:[1e10,1e100],ge:[2,5],ab:[100,200],bx:[1,2],ov:[200,1000]},'',j=>+(10**(5+2.5*j)).toPrecision(2));
+{const nm=(L,a,s)=>L.forEach((p,i)=>p[0]=a[i]+s);const FN=['アキラ','ミサキ','ユーリ','ソフィア','カイ','ルナ','レオ','ノア','ハル','シン','アヤ','エマ','タクミ','リン','ジン','マヤ','ケン','サラ','ユウ','ミナ'];nm(AST,[...FN.map(x=>x+'船長'),...FN.map(x=>x+'技師')],'');nm(STN,['司令','居住','農園','研究','工場','発電','通信','観測','格納','港','展望','医療','訓練','貯藏','溶鉱','精錬','防衛','整備','水循環','大気','重力','温室','図書','娯楽','電波','推進','燃料','資源','加速','転送'],'モジュール');nm(SAT,['ハッブル','ケプラー','ボイジャー','カッシーニ','ガリレオ','マゼラン','パイオニア','ガイア','ジェイムズ','チャンドラ','スピッツァー','プランク','ヒッパルコス','ウィルキンソン','ニュートン','コペルニクス','ティコ','ブラーエ','ハーシェル','ガガーリン','スプートニク','ヴァンガード','ひまわり','はやぶさ'],'衛星');nm(NEB,['オリオン','カニ','ばら','わし','環状','馬頭','干潟','三裂','ほうおう','猫の目','北アメリカ','ペリカン','サドル','ヘリックス','ランドン','アンタレス','明','蟹','輪','潟','蝶','砂時計','火の鳥','らせん'],'星雲');nm(ALN,['グレイ','レプティリアン','アンドロイド','プレアデス','シリウス','オリオン','アヌンナキ','ゼータ','ノルディック','インセクト','クリスタル','ガス生命','光','影','機械','水','炎','風','時','夢','星','虚空','古き','創造'],'の民');nm(LAW,['万有引力','相対性','量子','不確定性','熱力学','エントロピー','慣性','光速不変','等価原理','ビッグクランチ','インフレーション','暗黒エネルギー','弦理論','多元宇宙','超対称性','ホーキング放射','情報保存','因果律','対称性','保存則','フラクタル','カオス','自己組織化','ゆらぎ','真空崩壊','ヒッグス','ダークフロー','宇宙定数','特異点定理','人間原理'],'の法則')}
+var GU;
+IPU.push(...LP(gen(['ip','ov','gm','ep','ge','cl','ab'],{ip:['1e1000','1e2000'],ov:[10,20],gm:['1e1000','1e2000'],ep:['1e500','1e1000'],ge:[1,2],cl:['1e1000'],ab:[20]},'至高・',j=>+(1300+900*j/11).toFixed(1))));
+PU.push(...LP(gen(['gm','cl','cg','ip','ep','ov','ab','gb','ak'],{gm:['1e500','1e800'],cl:['1e500'],cg:[1e200,'1e400'],ip:[1e200,'1e400'],ep:[1e100],ov:[2],ab:[10],gb:[1e200],ak:[1e4]},'極核・',j=>+(250+600*j/11).toFixed(1))));
+EPU.push(...LP(gen(['ip','ep','gm','ge','cl','ab','un'],{ip:['1e1000','1e2000'],ep:[1e200,'1e500'],gm:['1e500'],ge:[1,2],cl:['1e500'],ab:[10,20],un:[1e5,1e10]},'終極・',j=>+(2500+1500*j/11).toFixed(1))));
+UNU.push(...LP(gen(['gm','ip','ep','ov','un','ge','ab','cl'],{gm:['1e2000','1e4000'],ip:['1e1000','1e3000'],ep:['1e1000'],ov:[16,32],un:[1e100,1e300],ge:[4],ab:[20],cl:['1e2000']},'統合・',j=>+(1500+2500*j/11).toFixed(1))));
+Object.assign(KN,{dm:['暗黒の湧出','暗黒物質の生成 ×#'],ap:['超越の贈り物','超越ポイント獲得 ×#'],rs:['研究の加速','研究ポイント獲得 ×#'],bx:['ブラックホールの深化','ブラックホール倍率の指数 +#']});
+const ASU=LP(gen(['gm','ip','ep','un','ap','cl','ge','ab','ov','bx','dm','rs'],{gm:[1e300,'1e600','1e1200','1e2500'],ip:['1e500','1e1500','1e4000'],ep:[1e300,'1e1000','1e3000'],un:[1e10,1e100,'1e400','1e1000'],ap:[2,10,100,1e4,1e8],cl:[1e300,'1e1000'],ge:[2,5],ab:[50,100,200],ov:[10,50,200],bx:[.1,.2,.3,.4,.5],dm:[1e10,1e50,1e300],rs:[10,1e3,1e6]},'超越・',j=>+(3*133**(j/39)).toFixed(1)));
+const BHU=LP(gen(['bx','dm','gm','ab','ov'],{bx:[.1,.1,.2,.2,.3,.5],dm:[10,1e3,1e6,1e12,1e30,1e100],gm:[1e10,1e50,1e150,'1e400'],ab:[5,10],ov:[5,20]},'暗黒・',j=>+(4+200*(j/19)**1.3).toFixed(1)));
+const TECH=gen(['gm','cl','gl','gh','ip','ep','cg','gb','ab','ov','bx','rs','un','dm','ge'],{gm:[1e3,1e8,1e20,1e40,1e80],cl:[1e3,1e10,1e30,1e60],gl:[100,1e6,1e15],gh:[100,1e6,1e15],ip:[10,1e5,1e20],ep:[10,1e5,1e20],cg:[10,1e4,1e10],gb:[10,1e4,1e9],ab:[2,5,10],ov:[1,3,6],bx:[.05,.1,.15],rs:[10,1e3,1e6,1e10],un:[2,5,10,100],dm:[10,1e4,1e10],ge:[.1,.2,.5]},'研究・',j=>+(10**(1+1.2*j)).toPrecision(2));
+const RV={gm:[1e3,1e8,1e20,1e50,1e150],cl:[1e3,1e8,1e20,1e50,1e150],gl:[10,1e4,1e10,1e25,1e60],gh:[10,1e4,1e10,1e25,1e60],ip:[2,10,1e3,1e8,1e20],ep:[2,10,1e3,1e8,1e20],cg:[2,10,100,1e4,1e8],gb:[2,10,100,1e4,1e8],dm:[2,10,100,1e4,1e8],un:[2,3,5,10,100],ge:[.01,.02,.04,.07,.1],bx:[.01,.02,.03,.05,.08]};
+const RK=Object.keys(RV),RN=['欠けた','古びた','輝く','神秘の','伝説の'],RW=['星の羅針盤','銀の歯車','暗黒の宝珠','陽炎の鏡','星屑の砂時計','天球儀','隨鉄の剣','氷晶のペンダント','銀河の鍵','虚空の書','彗星の杖','太古の化石'],REL=[];
+for(let r=0;r<5;r++)RK.forEach((k,i)=>REL.push([RN[r]+RW[i],k,RV[k][r],r]));
+const coreL=()=>S.cl<5?Math.log10(1+.1*10**S.cl):S.cl-1;
+const lg=k=>EFo.L[k]||0;
+const gML=()=>{let l=3*coreL()+Math.log10(1+(.02+EFo.ab/100)*(S.achN||0))+lg('gm')+EFo.ge*Math.max(S.el,0)+.3*Math.max(S.al,0)+.5*Math.max(S.bl,0)+(.5+EFo.bx)*Math.log10(1+Math.log10(1+S.bh));for(const u of UP)if(u.t=='G'&&S.up[u.id])l+=Math.log10(u.m);if(S.ipu[2])l+=10;if(S.ipu[4])l+=.3*Math.max(S.il,0);if(S.pu[3])l+=.30103;if(S.buff.x7>now())l+=.845;return l};
+const dpsL=()=>{let m=-Infinity;const ls=[];G.forEach((g,i)=>{if(S.n[i]>0){const l=Math.log10(g[2])+Math.log10(S.n[i])+Math.log10(genM(i));ls.push(l);if(l>m)m=l}});if(!ls.length)return -9;let s=0;for(const l of ls)s+=10**(l-m);return m+Math.log10(s)+gML()};
+let EFo={};const MUL='gm gl gh cl cd ip cg gb gf ep un dm ap rs bb at cx cm'.split(' ');
+function recalcEF(){const o={L:{}};MUL.forEach(k=>o[k]=1);'ak ge ab sd sc of au ai ae ki ke ov bx'.split(' ').forEach(k=>o[k]=0);for(const[L,st]of[[IPU,S.ipu],[EPU,S.epu],[PU,S.pu],[UNU,S.unu],[ASU,S.asu],[BHU,S.bhu],[TECH,S.tech],[BBU,S.bbu],[CPU,S.cpu],[AST,S.pk.a],[STN,S.pk.s],[SAT,S.pk.t],[NEB,S.pk.n],[ALN,S.pk.l],[LAW,S.pk.w]])L.forEach((u,i)=>{if(!st[i]||!u[3])return;const k=u[3],v=u[4];if(MUL.includes(k)){const lv=typeof v=='string'?+v.split('e')[1]+Math.log10(+v.split('e')[0]):Math.log10(v);o[k]*=10**lv;o.L[k]=(o.L[k]||0)+lv}else if(k=='sd'||k=='sc')o[k]=Math.max(o[k],v);else o[k]+=v});REL.forEach((r,i)=>{const L=S.rel[i];if(!L)return;const s=1+.5*(L-1),k=r[1],v=r[2];if(MUL.includes(k)){o[k]*=v**s;o.L[k]=(o.L[k]||0)+s*Math.log10(v)}else o[k]+=v*s});for(const[g,arr]of Object.entries(RP))arr.forEach((r,i)=>{const L=S.rl[g][i];if(L){o[r[1]]*=r[2]**L;o.L[r[1]]=(o.L[r[1]]||0)+L*Math.log10(r[2])}});if(EXR)exFx(o);cosFx(o);EFo=o}
+recalcEF();
+const AU=[['fac','施設の自動購入',()=>S.pu[2]],['nova','自動超新星',()=>S.ipu[1]],['inf','自動インフィニティ',()=>S.ipu[3]],['up','強化の自動購入',()=>EFo.au],['ipu','新星強化の自動購入',()=>EFo.ai],['amp','新星の増幅の自動購入',()=>S.epu[2]],['ak','自動クリック',()=>EFo.ak],['eter','自動エタニティ',()=>EFo.ae]];
+$('au').onclick=e=>{const k=e.target.dataset.a;if(k){if(k=='itg'){const T2=[308,358,408,508,708,1008,2008];S.itg=T2[(T2.indexOf(S.itg)+1)%T2.length]}else S.off[k]=!S.off[k];tick.ka=''}};
+function wipe(){S.cl=coreStartL();S.spl=-9;S.pu={};S.rl.pu=[0,0,0];recalcEF();S.d=EFo.sd;S.t=EFo.sd;S.tl=EFo.sd>0?Math.log10(EFo.sd):-9;S.n=G.map(_=>0);S.up={};S.buff={};upKey=''}
+function infinity(){const gl=ipGL();S.il=ladd(S.il,gl);S.ilMax=Math.max(S.ilMax,S.il);S.inf++;S.infAll++;S.fastInf=Math.min(S.fastInf,S.rt);if(!S.rn)S.noNova=1;S.rn=0;S.rt=0;wipe();toast('インフィニティ! 新星ポイント +'+fL(gl))}
+function eternity(){const gl=epGL(),k=EFo.ki;S.el=ladd(S.el,gl);S.eter++;S.fastEter=Math.min(S.fastEter,S.rtE);S.rtE=0;S.rt=0;S.rn=0;S.il=-9;if(!k){S.ipu={};S.rl.inf=[0,0,0]}S.amp=0;S.inf=0;recalcEF();wipe();toast('エタニティ! 超新星ポイント +'+fL(gl))}
+const buyMax=(k,a)=>{let c=0;while(S[k]>=4**S[a]&&c++<1000){S[k]-=4**S[a];S[a]++}};
+const rowU=(l,st,cur)=>l.map((p,i)=>`<div class="row ${st[i]?'done':''}"><h3>${p[0]}</h3><p>${p[1]}</p><button class="buy" data-q="${i}" ${st[i]||cur<p[2]?'disabled':''}>${st[i]?'取得済み':f(p[2])}</button></div>`).join('');
+function renderInfOld(){$('p-inf').innerHTML=`<div class="box" style="margin-bottom:10px">星屑が<b>1e308</b>に届くとインフィニティに到達できます(さらに集めると、50桁ごとに獲得が10倍)。星核・強化・施設を失う代わりに<b>新星ポイント</b>を得ます。<br>新星ポイント <b>${f(S.ip)}</b> ／ 通算 ${S.infAll} 回 ／ 次の獲得 <b>${f(ipGain())}</b><br>新星ポイントが1e308に届くと、エタニティに到達できます。</div><div class="row gold"><h3>新星の増幅 Lv${S.amp}</h3><p>新星ポイント獲得 ×5 (次のコスト ${f(4**S.amp)})</p><button class="buy" data-q="a" ${S.ip<4**S.amp?'disabled':''}>購入</button></div>`+rowU(IPU,S.ipu,S.ip)}
+function renderEterOld(){$('p-eter').innerHTML=`<div class="box" style="margin-bottom:10px">新星ポイントが<b>1e308</b>に届くとエタニティに到達できます。新星ポイントと新星の強化を失う代わりに<b>超新星ポイント</b>を得ます。<br>超新星ポイント <b>${f(S.ep)}</b> ／ 通算 ${S.eter} 回 ／ 次の獲得 <b>${f(epGain())}</b></div><div class="row gold"><h3>超新星の増幅 Lv${S.eamp}</h3><p>超新星ポイント獲得 ×5 (次のコスト ${f(4**S.eamp)})</p><button class="buy" data-q="a" ${S.ep<4**S.eamp?'disabled':''}>購入</button></div>`+rowU(EPU,S.epu,S.ep)}
+$('p-inf').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyMax('ip','amp');else if(S.ip>=IPU[q][2]&&!S.ipu[q]){S.ip-=IPU[q][2];S.ipu[q]=1}renderInf()};
+$('p-eter').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyMax('ep','eamp');else if(S.ep>=EPU[q][2]&&!S.epu[q]){S.ep-=EPU[q][2];S.epu[q]=1}renderEter()};
+$('pm').onclick=()=>{const m=$('pm').dataset.m;if(m=='b')bigbang();else if(m=='a')ascend();else if(m=='u')unity();else if(m=='e')eternity();else if(m=='i')infinity()};
+const ladd=(a,b)=>a<=-9?b:b<=-9?a:Math.max(a,b)+Math.log10(1+10**(Math.min(a,b)-Math.max(a,b)));
+const lsub=(a,b)=>{if(b<=-9||a-b>15)return a;const d=1-10**(b-a);return d<=1e-12?-9:a+Math.log10(d)};
+const fL=l=>l<=-9?'0':l<4?f(Math.round(10**l)):l<300?f(10**l):(10**(l%1)).toFixed(2)+'e'+Math.floor(l);
+const epGL=()=>{const l=S.eamp*.69897+lg('ep')+Math.max(0,S.il-308)/200;return l<12?Math.log10(Math.max(1,Math.round(10**l))):l};
+const unGain=()=>Math.floor(Math.min(5**S.uamp*EFo.un,1.7e308));
+function unity(){const gl=unGL();S.ul=ladd(S.ul,gl);S.uni++;S.fastUni=Math.min(S.fastUni,S.rtU);S.rtU=0;S.rtE=0;S.rt=0;S.rn=0;S.il=-9;S.ipu={};S.rl.inf=[0,0,0];S.amp=0;S.inf=0;S.el=-9;S.eamp=0;if(!EFo.ke){S.epu={};S.rl.eter=[0,0,0]}recalcEF();wipe();toast('ユニティ! ユニティポイント +'+fL(gl))}
+function renderEter(){const ac=S.eamp*.60206;$('p-eter').innerHTML=`<div class='box' style='margin-bottom:10px'>新星ポイントが<b>1e308</b>に届くとエタニティに到達できます。新星ポイントと新星の強化を失う代わりに<b>超新星ポイント</b>を得ます。<br>超新星ポイント <b>${fL(S.el)}</b> ／ 通算 ${S.eter} 回 ／ 次の獲得 <b>${fL(epGL())}</b><br>超新星ポイントが<b>1e2466</b>に届くと、ユニティに到達できます。</div><div class='row gold'><h3>超新星の増幅 Lv${S.eamp}</h3><p>超新星ポイント獲得 ×5 (次のコスト ${fL(ac)})</p><button class='buy' data-q='a' ${S.el<ac-1e-9?'disabled':''}>購入</button></div>`+EPU.map((p,i)=>`<div class='row ${S.epu[i]?'done':''}'><h3>${p[0]}</h3><p>${p[1]}</p><button class='buy' data-q='${i}' ${S.epu[i]||S.el<(p[5]??Math.log10(p[2]))-1e-9?'disabled':''}>${S.epu[i]?'取得済み':(p[5]?fL(p[5]):f(p[2]))}</button></div>`).join('')}
+$('p-eter').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a'){let c=0;while(S.el>=S.eamp*.60206-1e-9&&c++<5000){S.el=lsub(S.el,S.eamp*.60206);S.eamp++}}else{const lc=EPU[q][5]??Math.log10(EPU[q][2]);if(S.el>=lc-1e-9&&!S.epu[q]){S.el=lsub(S.el,lc);S.epu[q]=1}}renderEter()};
+function renderUniOld(){$('p-uni').innerHTML=`<div class='box' style='margin-bottom:10px'>超新星ポイントが<b>1e2466</b>に届くとユニティに到達できます。エタニティ以下のほぼすべてを失う代わりに<b>ユニティポイント</b>を得ます。<br>ユニティポイント <b>${f(S.un)}</b> ／ 通算 ${S.uni} 回 ／ 次の獲得 <b>${f(unGain())}</b></div><div class='row gold'><h3>ユニティの増幅 Lv${S.uamp}</h3><p>ユニティポイント獲得 ×5 (次のコスト ${f(4**S.uamp)})</p><button class='buy' data-q='a' ${S.un<4**S.uamp?'disabled':''}>購入</button></div>`+rowU(UNU,S.unu,S.un)}
+$('p-uni').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyMax('un','uamp');else if(S.un>=UNU[q][2]&&!S.unu[q]){S.un-=UNU[q][2];S.unu[q]=1}renderUni()};
+const dmRate=()=>(Math.log10(1+S.bh))**2/10*3**S.pls.filter(x=>x).length*EFo.dm;
+function updCos(){const e=$('cb');if(!e)return;e.innerHTML=`ブラックホール質量 <b>${f(S.bh)}</b> ／ 暗黒物質 <b>${f(S.dm)}</b> (毎秒 +${f(dmRate())})<br>質量による全体倍率 <b>×${f((1+Math.log10(1+S.bh))**2)}</b><br>銀河の総Lv ${S.gx.reduce((a,b)=>a+b,0)} → 惑星の強さ ×${gsyn().toFixed(2)}`;document.querySelectorAll('#p-cos [data-c]').forEach(b=>b.disabled=S.dm<+b.dataset.c);document.querySelectorAll('#p-cos [data-u]').forEach(b=>b.disabled=S.ul<Math.log10(+b.dataset.u)-1e-9)}
+function renderCosOld(){const hd=t=>`<h3 style='margin:16px 3px 8px'>${t}</h3>`;
+$('p-cos').innerHTML=`<div class='box' id='cb' style='margin-bottom:10px'></div><div class='row gold'><h3>ブラックホール</h3><p>星屑を吸い込ませて質量を育てます。質量は全体倍率と暗黒物質を生み、暗黒物質で惑星を解放します。質量はリセットしても残ります。</p><div><button class='btn' data-a='abs' data-f='.1'>10%吸収</button><button class='btn' data-a='abs' data-f='1'>全吸収</button><button class='btn' data-a='auto' aria-pressed='${!!S.bhAuto}'>自動吸収(毎秒10%) ${S.bhAuto?'ON':'OFF'}</button></div></div>`+hd('惑星 ― 星座を置くと、その強化効果が得られます')+PN.map((n,p)=>{const c=S.plc[p],on=S.pls[p],ds=CON.map((x,i)=>S.cons[i]?`<option value='${i}' ${c==i?'selected':''}>${x[0]} Lv${S.cons[i]}</option>`:'').join(''),ef=on&&c>=0?`<br>${CON[c][3]}${f(eff(CON[c][1],CON[c][2],PP[p]*gsyn()*(1+.5*(S.cons[c]-1))))}${CON[c][1]=='ab'?'%':''}`:'';return `<div class='row ${on?'':'lock'}'><h3>${n} (強さ ×${PP[p]})</h3><p>${on?`<select data-p='${p}'><option value='-1'>(なし)</option>${ds}</select>${ef}`:'未解放'}</p>${on?'':`<button class='buy' data-a='pl' data-i='${p}' data-c='${PC[p]}'>解放 ${f(PC[p])}</button>`}</div>`}).join('')+hd('星座 ― ユニティポイントで発見・強化(最大Lv10)')+CON.map((c,i)=>{const l=S.cons[i],st=1+.5*(l-1),pl=S.plc.indexOf(i),cost=l?CL(i,l):CD(i);return `<div class='row ${l?'':'lock'}'><h3>${c[0]} ${l?'Lv'+l:''}${pl>=0?' ・'+PN[pl]+'に配置中':''}</h3><p>${l?c[3]+f(eff(c[1],c[2],st))+(c[1]=='ab'?'%':'')+' (惑星の強さで倍加)':'未発見'}</p>${l>=10?'':`<button class='buy' data-a='cn' data-i='${i}' data-u='${cost}'>${l?'強化':'発見'} ユニ${f(cost)}</button>`}</div>`}).join('')+hd('銀河 ― 暗黒物質で育てると永続の恩恵が得られ、惑星の強さも底上げされます(最大Lv25)')+GX.map((g,i)=>{const L=S.gx[i],c=GB[i]*3**L;return `<div class='row ${L?'':'lock'}'><h3>${g[0]} Lv${L}</h3><p>${g[3]}${f(g[2]**L)}${L<25?` (次のレベルで×${g[2]})`:' (最大)'}</p>${L>=25?'':`<button class='buy' data-a='gx' data-i='${i}' data-c='${c}'>${L?'成長':'形成'} ${f(c)}</button>`}</div>`}).join('');updCos()}
+$('p-cos').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
+if(a=='abs'){const x=S.d*+b.dataset.f;S.bh=Math.min(S.bh+x,1.7e308);S.d-=x}
+else if(a=='auto')S.bhAuto=!S.bhAuto;
+else if(a=='pl'&&S.dm>=PC[i]&&!S.pls[i]){S.dm-=PC[i];S.pls[i]=1}
+else if(a=='cn'){const l=S.cons[i],c=l?CL(i,l):CD(i);if(l<10&&S.ul>=Math.log10(c)-1e-9){S.ul=lsub(S.ul,Math.log10(c));S.cons[i]++}}
+else if(a=='gx'){const L=S.gx[i],c=GB[i]*3**L;if(L<25&&S.dm>=c){S.dm-=c;S.gx[i]++}}
+recalcEF();renderCos()};
+$('p-cos').onchange=e=>{const p=e.target.dataset.p;if(p==null)return;const c=+e.target.value;S.plc.forEach((x,q)=>{if(c>=0&&x==c)S.plc[q]=-1});S.plc[p]=c;recalcEF();renderCos()};
+const ipGL=()=>{const l=S.amp*.69897+lg('ip')+(S.epu[0]?6:0)+Math.max(0,Math.min(S.tl,1e5)-308)/(50/(1+EFo.ov));return l<12?Math.log10(Math.max(1,Math.round(10**l))):l};
+const unGL=()=>{const l=S.uamp*.69897+lg('un');return l<12?Math.log10(Math.max(1,Math.round(10**l))):l};
+const buyIP=()=>{let c=0;while(S.il>=S.amp*.60206-1e-9&&c++<5000){S.il=lsub(S.il,S.amp*.60206);S.amp++}};
+const buyUN=()=>{let c=0;while(S.ul>=S.uamp*.60206-1e-9&&c++<5000){S.ul=lsub(S.ul,S.uamp*.60206);S.uamp++}};
+const lcOf=p=>p[5]??Math.log10(p[2]);
+const rowL=(l,st,cur)=>l.map((p,i)=>`<div class='row ${st[i]?'done':''}'><h3>${p[0]}</h3><p>${p[1]}</p><button class='buy' data-q='${i}' ${st[i]||cur<lcOf(p)-1e-9?'disabled':''}>${st[i]?'取得済み':(p[5]?fL(p[5]):f(p[2]))}</button></div>`).join('');
+function renderInf(){const ac=S.amp*.60206;$('p-inf').innerHTML=`<div class='box' style='margin-bottom:10px'>星屑が<b>1e308</b>に届くとインフィニティに到達できます(さらに集めると、50桁ごとに獲得が10倍)。星核・強化・施設を失う代わりに<b>新星ポイント</b>を得ます。新星ポイントに上限はありません。<br>新星ポイント <b>${fL(S.il)}</b> ／ 通算 ${S.infAll} 回 ／ 次の獲得 <b>${fL(ipGL())}</b><br>新星ポイントが1e308に届くと、エタニティに到達できます(さらに貯めると獲得ボーナス)。</div><div class='row gold'><h3>新星の増幅 Lv${S.amp}</h3><p>新星ポイント獲得 ×5 (次のコスト ${fL(ac)})</p><button class='buy' data-q='a' ${S.il<ac-1e-9?'disabled':''}>購入</button></div>`+rowL(IPU,S.ipu,S.il)}
+$('p-inf').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyIP();else if(!S.ipu[q]&&S.il>=lcOf(IPU[q])-1e-9){S.il=lsub(S.il,lcOf(IPU[q]));S.ipu[q]=1}recalcEF();renderInf()};
+function renderUni(){const ac=S.uamp*.60206;$('p-uni').innerHTML=`<div class='box' style='margin-bottom:10px'>超新星ポイントが<b>1e2466</b>に届くとユニティに到達できます。エタニティ以下のほぼすべてを失う代わりに<b>ユニティポイント</b>を得ます。ユニティポイントに上限はありません。<br>ユニティポイント <b>${fL(S.ul)}</b> ／ 通算 ${S.uni} 回 ／ 次の獲得 <b>${fL(unGL())}</b></div><div class='row gold'><h3>ユニティの増幅 Lv${S.uamp}</h3><p>ユニティポイント獲得 ×5 (次のコスト ${fL(ac)})</p><button class='buy' data-q='a' ${S.ul<ac-1e-9?'disabled':''}>購入</button></div>`+rowL(UNU,S.unu,S.ul)}
+$('p-uni').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyUN();else if(!S.unu[q]&&S.ul>=lcOf(UNU[q])-1e-9){S.ul=lsub(S.ul,lcOf(UNU[q]));S.unu[q]=1}recalcEF();renderUni()};
+S.pls=PN.map((_,i)=>S.pls[i]||0);S.plc=PN.map((_,i)=>S.plc[i]??-1);S.cons=CON.map((_,i)=>S.cons[i]||0);S.gx=GX.map((_,i)=>S.gx[i]||0);
+const gainL=()=>{const l=(S.tl-9)/2+(S.ipu[5]?1:0)+lg('cg');if(l<12){const v=Math.floor(10**l+1e-9);return v>=1?Math.log10(v):-9}return l};
+function renderPre(){const av=lsub(S.cl,S.spl),g=gainL();$('p-pre').innerHTML=`<div class='box' style='margin-bottom:10px'>星を崩壊させると、施設と強化を失う代わりに<b>星核</b>を得ます。星核は全体の産出を大きく増やし、下の永続強化にも使えます(上限なし)。<br>所持 <b>${fL(av)}</b>(累計 ${fL(S.cl)}) ／ 今回の獲得 <b>${fL(g)}</b></div><div class='row gold'><h3>超新星を起こす</h3><p>${g>-9?'星核を'+fL(g)+'個得られます':'星屑約1e9で最初の星核が得られます'}</p><button class='buy' id='nova' ${g<=-9?'disabled':''}>${armed?'本当に?':'起こす'}</button></div>`+PU.map((p,i)=>`<div class='row ${S.pu[i]?'done':''}'><h3>${p[0]}</h3><p>${p[1]}</p><button class='buy' data-p='${i}' ${S.pu[i]||av<lcOf(p)-1e-9?'disabled':''}>${S.pu[i]?'取得済み':(p[5]?'星核 '+fL(p[5]):'星核 '+f(p[2]))}</button></div>`).join('')}
+$('p-pre').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id=='nova'){if(!armed){armed=1;setTimeout(()=>{armed=0;renderPre()},3000);renderPre();return}armed=0;nova();return}const i=+b.dataset.p,c=lcOf(PU[i]);if(!S.pu[i]&&lsub(S.cl,S.spl)>=c-1e-9){S.spl=ladd(S.spl,c);S.pu[i]=1;recalcEF();renderPre()}};
+const RPN={pu:'超新星(星核)',inf:'インフィニティ(新星ポイント)',eter:'エタニティ(超新星ポイント)',uni:'ユニティ(ユニティポイント)',asc:'超越(超越ポイント)'};
+const rpCur=g=>g=='pu'?lsub(S.cl,S.spl):g=='inf'?S.il:g=='eter'?S.el:g=='asc'?S.al:S.ul;
+const rpCost=(g,i)=>RP[g][i][3]+RP[g][i][4]*S.rl[g][i];
+function rpBuy(g,i,n){let c=0;while(c<n&&rpCur(g)>=rpCost(g,i)-1e-9){const k=rpCost(g,i);if(g=='pu')S.spl=ladd(S.spl,k);else if(g=='inf')S.il=lsub(S.il,k);else if(g=='eter')S.el=lsub(S.el,k);else if(g=='asc')S.al=lsub(S.al,k);else S.ul=lsub(S.ul,k);S.rl[g][i]++;c++}}
+function renderRP(){let h='';for(const g in RP){h+=`<h3 style='margin:16px 3px 8px'>${RPN[g]} ― 所持 ${fL(rpCur(g))}</h3>`+RP[g].map((r,i)=>{const L=S.rl[g][i],c=rpCost(g,i),ok=rpCur(g)>=c-1e-9;return `<div class='row'><h3>${r[0]} Lv${L}</h3><p>${r[5]}${fL(L*Math.log10(r[2]))} (1Lvごとに ×${f(r[2])}) ／ 次のコスト ${fL(c)}</p><div><button class='buy' data-g='${g}' data-i='${i}' data-n='1' ${ok?'':'disabled'}>+1</button> <button class='buy' data-g='${g}' data-i='${i}' data-n='1000' ${ok?'':'disabled'}>最大</button></div></div>`}).join('')}$('p-rp').innerHTML=`<div class='box' style='margin-bottom:10px'>どの層でも、レベルに上限のない強化です。コストは1レベルごとに上がり続けます。超新星の分はインフィニティで、インフィニティの分はエタニティで、エタニティの分はユニティでリセットされます(保持系の強化で残せます)。</div>`+h}
+$('p-rp').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;rpBuy(b.dataset.g,+b.dataset.i,+b.dataset.n);recalcEF();renderRP()};
+const fQ=l=>l<15?f(10**l):fL(l);
+const cvL=()=>{let l=0;if(S.up.cp){const d=tick.dl-1.5229;l=d>300?d:Math.log10(1+10**Math.max(d,-9))}for(const u of UP)if(u.t=='c'&&S.up[u.id])l+=Math.log10(u.m);if(S.pu[4])l+=1;if(S.buff.cl>now())l+=1.8865;return l+coreL()+lg('cl')};
+const dmL=()=>{const m=Math.log10(1+S.bh);return m>0?2*Math.log10(m)-1+S.pls.filter(x=>x).length*.47712+lg('dm'):-9};
+const effS=(k,v,s)=>MUL.includes(k)?fQ(s*Math.log10(v)):f(v*s);
+const gcost=(i,L)=>Math.log10(GB[i])+L*.47712,ccost=(i,l)=>Math.log10(CD(i))+l*.47712;
+function updCos(){const e=$('cb');if(!e)return;e.innerHTML=`ブラックホール質量 <b>${f(S.bh)}</b> ／ 暗黒物質 <b>${fL(S.dml)}</b> (毎秒 +${fL(dmL())})<br>質量による全体倍率 <b>×${f((1+Math.log10(1+S.bh))**(.5+EFo.bx))}</b><br>銀河の総Lv ${f(S.gx.reduce((a,b)=>a+b,0))} → 惑星の強さ ×${gsyn().toFixed(2)}`;document.querySelectorAll('#p-cos [data-l]').forEach(b=>b.disabled=S.dml<+b.dataset.l-1e-9);document.querySelectorAll('#p-cos [data-u]').forEach(b=>b.disabled=S.ul<+b.dataset.u-1e-9)}
+function renderCos(){const hd=t=>`<h3 style='margin:16px 3px 8px'>${t}</h3>`;
+$('p-cos').innerHTML=`<div class='box' id='cb' style='margin-bottom:10px'></div><div class='row gold'><h3>ブラックホール</h3><p>星屑を吸い込ませて質量を育てます。質量は全体倍率と暗黒物質を生み、暗黒物質で惑星を解放し、銀河を育てます。質量はリセットしても残ります。</p><div><button class='btn' data-a='abs' data-f='.1'>10%吸収</button><button class='btn' data-a='abs' data-f='1'>全吸収</button><button class='btn' data-a='auto' aria-pressed='${!!S.bhAuto}'>自動吸収(毎秒10%) ${S.bhAuto?'ON':'OFF'}</button></div></div>`+hd('惑星 ― 星座を置くと、その強化効果が得られます')+PN.map((n,p)=>{const c=S.plc[p],on=S.pls[p],ds=CON.map((x,i)=>S.cons[i]?`<option value='${i}' ${c==i?'selected':''}>${x[0]} Lv${f(S.cons[i])}</option>`:'').join(''),ef=on&&c>=0?`<br>${CON[c][3]}${effS(CON[c][1],CON[c][2],PP[p]*gsyn()*(1+.5*(S.cons[c]-1)))}${CON[c][1]=='ab'?'%':''}`:'';return `<div class='row ${on?'':'lock'}'><h3>${n} (強さ ×${PP[p]})</h3><p>${on?`<select data-p='${p}'><option value='-1'>(なし)</option>${ds}</select>${ef}`:'未解放'}</p>${on?'':`<button class='buy' data-a='pl' data-i='${p}' data-l='${Math.log10(PC[p])}'>解放 ${f(PC[p])}</button>`}</div>`}).join('')+hd('星座 ― ユニティポイントで発見・強化(レベル上限なし)')+CON.map((c,i)=>{const l=S.cons[i],st=1+.5*(l-1),pl=S.plc.indexOf(i),cl=ccost(i,l);return `<div class='row ${l?'':'lock'}'><h3>${c[0]} ${l?'Lv'+f(l):''}${pl>=0?' ・'+PN[pl]+'に配置中':''}</h3><p>${l?c[3]+effS(c[1],c[2],st)+(c[1]=='ab'?'%':'')+' (惑星の強さで倍加)':'未発見'}</p><div><button class='buy' data-a='cn' data-i='${i}' data-n='1' data-u='${cl}'>${l?'強化':'発見'} ユニ${fL(cl)}</button> <button class='buy' data-a='cn' data-i='${i}' data-n='1000' data-u='${cl}'>最大</button></div></div>`}).join('')+hd('銀河 ― 暗黒物質で育てると永続の恩恵が得られ、惑星の強さも底上げされます(レベル上限なし)')+GX.map((g,i)=>{const L=S.gx[i],c=gcost(i,L);return `<div class='row ${L?'':'lock'}'><h3>${g[0]} Lv${f(L)}</h3><p>${g[3]}${fQ(L*Math.log10(g[2]))} (1レベルごとに ×${f(g[2])})</p><div><button class='buy' data-a='gx' data-i='${i}' data-n='1' data-l='${c}'>${L?'成長':'形成'} ${fL(c)}</button> <button class='buy' data-a='gx' data-i='${i}' data-n='1000' data-l='${c}'>最大</button></div></div>`}).join('');updCos()}
+$('p-cos').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i,n=+(b.dataset.n||1);
+if(a=='abs'){const x=S.d*+b.dataset.f;S.bh=Math.min(S.bh+x,1.7e308);S.d-=x}
+else if(a=='auto')S.bhAuto=!S.bhAuto;
+else if(a=='pl'){const c=Math.log10(PC[i]);if(!S.pls[i]&&S.dml>=c-1e-9){S.dml=lsub(S.dml,c);S.pls[i]=1}}
+else if(a=='cn'){let k=0;while(k<n){const c=ccost(i,S.cons[i]);if(S.ul<c-1e-9)break;S.ul=lsub(S.ul,c);S.cons[i]++;k++}}
+else if(a=='gx'){let k=0;while(k<n){const c=gcost(i,S.gx[i]);if(S.dml<c-1e-9)break;S.dml=lsub(S.dml,c);S.gx[i]++;k++}}
+recalcEF();renderCos()};
+const fT=s=>{s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+'日 ':'')+[h,m,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+S.achN=Object.keys(S.ach).length;S.rl.asc=S.rl.asc||[0,0,0];S.rel=REL.map((_,i)=>S.rel[i]||0);
+RP.asc=[['超越の積層','ap',3,3,.6,'超越ポイント獲得 ×'],['超越の奔流','un',10,10,1.2,'ユニティポイント獲得 ×'],['超越の回廊','gm',1e20,20,2,'全体 ×']];
+const apGL=()=>{const l=Math.max(0,S.ul-500)/25+S.aamp*.69897+lg('ap');return l<12?Math.log10(Math.max(1,Math.round(10**l))):l};
+const buyAP=()=>{let c=0;while(S.al>=S.aamp*.60206-1e-9&&c++<5000){S.al=lsub(S.al,S.aamp*.60206);S.aamp++}};
+function ascend(){const gl=apGL();S.al=ladd(S.al,gl);S.alMax=Math.max(S.alMax,S.al);S.asc++;S.ul=-9;S.uamp=0;S.unu={};S.rl.uni=[0,0,0];S.el=-9;S.eamp=0;S.epu={};S.rl.eter=[0,0,0];S.il=-9;S.ipu={};S.amp=0;S.inf=0;S.rl.inf=[0,0,0];S.rtU=0;S.rtE=0;S.rt=0;S.rn=0;recalcEF();wipe();toast('超越! 超越ポイント +'+fL(gl))}
+function renderAsc(){const ac=S.aamp*.60206;$('p-asc').innerHTML=`<div class='box' style='margin-bottom:10px'>ユニティポイントが<b>1e500</b>に届くと超越に到達できます。ユニティ・エタニティ・インフィニティの進行をすべて失う代わりに<b>超越ポイント</b>を得ます。超越ポイントに上限はなく、全体の産出にも直接効きます。<br>超越ポイント <b>${fL(S.al)}</b> ／ 通算 ${S.asc} 回 ／ 次の獲得 <b>${fL(apGL())}</b></div><div class='row gold'><h3>超越の増幅 Lv${S.aamp}</h3><p>超越ポイント獲得 ×5 (次のコスト ${fL(ac)})</p><button class='buy' data-q='a' ${S.al<ac-1e-9?'disabled':''}>購入</button></div>`+rowL(ASU,S.asu,S.al)}
+$('p-asc').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyAP();else if(!S.asu[q]&&S.al>=lcOf(ASU[q])-1e-9){S.al=lsub(S.al,lcOf(ASU[q]));S.asu[q]=1}recalcEF();renderAsc()};
+const rsRate=()=>10**Math.min(Math.max(tick.dl||0,0)/30+lg('rs'),300);
+function dig(n){let k=0,last=-1;while(k<n){const c=5+.12*S.exc;if(S.dml<c-1e-9)break;S.dml=lsub(S.dml,c);const r=Math.random(),rar=r<.01?4:r<.05?3:r<.15?2:r<.4?1:0,i=rar*12+Math.floor(Math.random()*12);S.rel[i]++;S.exc++;k++;last=i}if(last>=0)toast('発掘: '+REL[last][0]+' Lv'+S.rel[last]+(k>1?' (他'+(k-1)+'回)':''))}
+function updEx(){const e=$('exb');if(!e)return;e.innerHTML=`暗黒物質 <b>${fL(S.dml)}</b> ／ 研究ポイント <b>${f(S.rsp)}</b> (毎秒 +${f(rsRate())}) ／ 発掘 ${f(S.exc)} 回`;document.querySelectorAll('#p-ex [data-l]').forEach(b=>{if(!b.hasAttribute('data-done'))b.disabled=S.dml<+b.dataset.l-1e-9});document.querySelectorAll('#p-ex [data-r]').forEach(b=>{if(!b.hasAttribute('data-done'))b.disabled=S.rsp<+b.dataset.r})}
+function renderEx(){const hd=t=>`<h3 style='margin:16px 3px 8px'>${t}</h3>`,dc=5+.12*S.exc;
+$('p-ex').innerHTML=`<div class='box' id='exb' style='margin-bottom:10px'></div>`+hd('ブラックホール強化(20種類) ― 暗黒物質で購入')+BHU.map((p,i)=>`<div class='row ${S.bhu[i]?'done':''}'><h3>${p[0]}</h3><p>${p[1]}</p><button class='buy' data-a='bhu' data-i='${i}' data-l='${lcOf(p)}' ${S.bhu[i]?'data-done=1 disabled':''}>${S.bhu[i]?'取得済み':'暗黒物質 '+fL(lcOf(p))}</button></div>`).join('')+hd('研究所(50種類) ― 研究ポイントは産出が大きいほど速くたまります')+TECH.map((p,i)=>`<div class='row ${S.tech[i]?'done':''}'><h3>${p[0]}</h3><p>${p[1]}</p><button class='buy' data-a='tech' data-i='${i}' data-r='${p[2]}' ${S.tech[i]?'data-done=1 disabled':''}>${S.tech[i]?'取得済み':'研究 '+f(p[2])}</button></div>`).join('')+hd('遺物の発掘(60種類) ― 同じ遺物を掘るとレベルアップ')+`<div class='row gold'><h3>発掘</h3><p>暗黒物質を使って遺物を掘ります(次のコスト ${fL(dc)}、発掘するほど上がります)。レアとなるほど効果が大きく、出にくいです。</p><div><button class='btn' data-a='dig' data-n='1' data-l='${dc}'>×1</button><button class='btn' data-a='dig' data-n='10' data-l='${dc}'>×10</button><button class='btn' data-a='dig' data-n='100' data-l='${dc}'>×100</button></div></div>`+REL.map((r,i)=>{const L=S.rel[i],s=1+.5*(L-1);return `<div class='row ${L?'':'lock'}'><h3>${L?r[0]:'???'} ${'★'.repeat(r[3]+1)} ${L?'Lv'+f(L):''}</h3><p>${L?KN[r[1]][1].replace('#',effS(r[1],r[2],s)):'未発掘'}</p></div>`}).join('');updEx()}
+$('p-ex').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;if(a=='bhu'){const c=lcOf(BHU[i]);if(!S.bhu[i]&&S.dml>=c-1e-9){S.dml=lsub(S.dml,c);S.bhu[i]=1}}else if(a=='tech'){const c=TECH[i][2];if(!S.tech[i]&&S.rsp>=c){S.rsp-=c;S.tech[i]=1}}else if(a=='dig')dig(+b.dataset.n);recalcEF();renderEx()};
+const SK=[['ゴールド','star5','#8a4a0c','#fff4b8','#ffcf5c','#e29a2e'],['サファイア','star5','#0c2a6b','#d6ecff','#5aa8ff','#2f6fd0'],['ルビー','star5','#5a0a1a','#ffd0d8','#ff5a78','#c8284a'],['エメラルド','star5','#0a4a2a','#d4ffe6','#4adf8a','#22a85c'],['アメジスト','star5','#3a1068','#ecd8ff','#a76bff','#7a3fd0'],['シルバー','star5','#3a3f55','#ffffff','#c9d1e8','#8b95b8'],['きらめき','star4','#8a4a0c','#fff4b8','#ffcf5c','#e29a2e'],['氷晶','star6','#0c3a5a','#e8fbff','#8fe3ff','#4fb4e0'],['太陽','star8','#7a2a00','#fff0a0','#ffb02a','#ee6a10'],['三日月','moon','#4a4a66','#fffbe0','#f0e7a8','#c4b878'],['惑星','planet','#3a1f6b','#ffe3b0','#ff9a4a','#c05a20'],['ハート星','heart','#6a0a30','#ffd6e6','#ff6aa0','#d02a6a'],['地球','circle','#0a2a4a','#b8f0ff','#3a9aff','#1a5acf'],['星の卵','circle','#2a0a4a','#ffe0ff','#ff7ae8','#a02ac0'],['ブラックホール','circle','#000000','#6a4aff','#2a1a5a','#0a0620'],['ネオン','star5','#003a3a','#e0ffff','#00ffd0','#00a890'],['炎星','star8','#4a0a00','#ffe0a0','#ff5a1a','#b01a00'],['影星','star4','#111122','#9999bb','#4a4a6a','#22223a'],['桜','star5','#7a2a4a','#fff0f6','#ffb7d0','#e07aa0'],['琥珀','star6','#5a3a0a','#fff0c0','#e0a030','#a06a10'],['翡翠星','star6','#0a3a2a','#e0fff0','#6adf9a','#2aa070'],['月光','star4','#3a3a5a','#ffffff','#d8e0ff','#9aa8d8'],['金環','planet','#6a4a0a','#fff8d0','#ffd24a','#c09020'],['虹玉','circle','#4a2a6a','#ffffff','#a0d0ff','#d090ff']],SKU=[0,5,10,20,30,50,75,100,150,200,300,400,500,650,800,1000,1500,2000,3000,4000,5000,6500,8000,9500];
+const TT=['見習い星守','星屑拾い','流れ星の友','工房の見習い','星の職人','彗星乗り','月の番人','恒星の鍛冶師','銀河の旅人','星雲の管理人','宇宙の探検家','時の観測者','因果の織り手','原初の継承者','終焉を見た者','無限の旅人','創世の担い手','暗黒の支配者','星座の語り部','惑星の王','銀河の主','永遠の旅人','統一の覇者','超越者','星々の王','宇宙の創造主','神話の収集家','全知の観測者','終末の管理者','Stella の化身'],TTU=[0,3,8,15,30,50,80,120,180,260,350,500,700,900,1200,1600,2100,2700,3400,4200,5000,6000,7000,8000,8800,9300,9700,9900,9990,10000];
+function starSVG(k){const[,sh,oc,lc,mc,dc]=SK[k],N=25,c=N/2,cy=c+1.2;const poly=(n,R,r)=>{const p=[];for(let i=0;i<2*n;i++){const a=-Math.PI/2+i*Math.PI/n,q=i%2?r:R;p.push([c+q*Math.cos(a),cy+q*Math.sin(a)])}return p};const PM={star5:poly(5,12,5),star4:poly(4,12,3.2),star6:poly(6,12,6.5),star8:poly(8,12,7.5)}[sh];
+const ins=(x,y)=>{const X=x-c,Y=y-c;if(PM){let w=false;for(let i=0,j=PM.length-1;i<PM.length;j=i++){const[a,b]=PM[i],[p,q]=PM[j];if((b>y)!=(q>y)&&x<(p-a)*(y-b)/(q-b)+a)w=!w}return w}if(sh=='circle')return X*X+Y*Y<=132;if(sh=='moon')return X*X+Y*Y<=132&&(X-4)*(X-4)+(Y+1)*(Y+1)>=90;if(sh=='planet'){const e=(X/12)**2+(Y/3.5)**2;return X*X+Y*Y<=56||(e<=1&&e>=.45&&!(Y<0&&X*X+Y*Y<=70))}if(sh=='heart'){const u=X/9,v=-(Y-1)/9;return(u*u+v*v-1)**3-u*u*v**3<=0}return false};
+const F=[];for(let y=0;y<N;y++){F[y]=[];for(let x=0;x<N;x++)F[y][x]=ins(x+.5,y+.5)}let s='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(F[y][x]){const e=!F[y-1]?.[x]||!F[y+1]?.[x]||!F[y][x-1]||!F[y][x+1],d=Math.hypot(x+.5-c,y+.5-cy);s+=`<rect x='${x}' y='${y}' width='1' height='1' fill='${e?oc:d<3?lc:x+y<N-1?mc:dc}'/>`}return `<svg viewBox='0 0 ${N} ${N}' shape-rendering='crispEdges' aria-hidden='true' style='width:100%;height:100%;display:block'>${s}</svg>`}
+function drawStar(){$('star').innerHTML=starSVG(Math.min(S.skin,SK.length-1))}
+function setTitle(){document.querySelector('h1').textContent='Stella idle Clicker  ―  '+TT[Math.min(S.title,TT.length-1)]}
+function renderSk(){const n=S.achN||0;$('p-sk').innerHTML=`<h3 style='margin:8px 3px'>スキン(実績の解放数で増えます)</h3><div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px;margin:6px 3px'>`+SK.map((s,i)=>{const ok=n>=SKU[i];return `<button class='btn' data-k='${i}' style='margin:3px;padding:8px;display:grid;justify-items:center;gap:4px' ${ok?'':'disabled'} aria-pressed='${S.skin==i}'><span style='width:56px;height:56px;display:block;${ok?'':'filter:grayscale(1) brightness(.4)'}'>${starSVG(i)}</span><span>${ok?s[0]:'実績'+SKU[i]+'個'}</span></button>`}).join('')+`</div><h3 style='margin:16px 3px 8px'>称号(実績の解放数で増えます)</h3>`+TT.map((t,i)=>{const ok=n>=TTU[i];return `<div class='row ${ok?'':'lock'}'><h3>${ok?t:'???'} ${S.title==i?'(装備中)':''}</h3><p>実績${TTU[i]}個で解放</p>${ok?`<button class='buy' data-t='${i}'>装備</button>`:''}</div>`}).join('')}
+$('p-sk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.k!=null){S.skin=+b.dataset.k;drawStar()}else if(b.dataset.t!=null){S.title=+b.dataset.t;setTitle()}renderSk()};
+let achPg=0,achFl=0;
+function renderAch(){const idx=[];A.forEach((_,i)=>{if(achFl==0||(achFl==1)==!!S.ach[i])idx.push(i)});const pg=Math.max(1,Math.ceil(idx.length/100));achPg=Math.min(achPg,pg-1);$('p-ach').innerHTML=`<p class='sub'>解放 ${f(S.achN||0)} / ${f(A.length)} (1つにつき全体 +2%)</p><div><button class='btn' data-a='f0' aria-pressed='${achFl==0}'>すべて</button><button class='btn' data-a='f1' aria-pressed='${achFl==1}'>解放済み</button><button class='btn' data-a='f2' aria-pressed='${achFl==2}'>未解放</button></div><div><button class='btn' data-a='p0'>◀◀</button><button class='btn' data-a='pm'>◀</button><span> ${achPg+1} / ${pg} ページ </span><button class='btn' data-a='pp'>▶</button><button class='btn' data-a='pe'>▶▶</button></div>`+idx.slice(achPg*100,achPg*100+100).map(i=>`<div class='row ${S.ach[i]?'':'lock'}'><h3>${S.ach[i]?A[i][0]:'???'}</h3><p>${A[i][1]}</p></div>`).join('')}
+$('p-ach').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a[0]=='f'){achFl=+a[1];achPg=0}else if(a=='p0')achPg=0;else if(a=='pm')achPg=Math.max(0,achPg-1);else if(a=='pp')achPg++;else if(a=='pe')achPg=1e9;tick.kA='';renderAch()};
+{const T20=[1,10,25,50,75,100,150,200,250,300,400,500,600,700,800,900,1000,1200,1500,2000],T25=[1,2,3,5,10,20,30,50,75,100,150,200,300,400,500,750,1000,1500,2000,3000,5000,7500,1e4,2e4,5e4],GEO=(a,b)=>{const o=[];for(let k=a;k<=b;k++)o.push(10**k,3*10**k);return o};
+G.forEach((g,i)=>mk(g[0]+'の達人','#基の'+g[0]+'を所持する',T20,v=>S.n[i]>=v,v=>v));
+CON.forEach((c,i)=>mk(c[0]+'の探究',c[0]+'をLv#にする',T25,v=>S.cons[i]>=v,v=>v));
+GX.forEach((g,i)=>mk(g[0]+'の探究',g[0]+'をLv#にする',T25,v=>S.gx[i]>=v,v=>v));
+[['新星',IPU,'ipu'],['超新星',PU,'pu'],['エタニティ',EPU,'epu'],['ユニティ',UNU,'unu'],['超越',ASU,'asu'],['暗黒',BHU,'bhu'],['研究',TECH,'tech']].forEach(([n,l,k])=>l.forEach((p,i)=>A.push([n+'強化: '+p[0],n+'の強化「'+p[0]+'」を取得する',()=>!!S[k][i]])));
+Object.keys(RP).forEach(g=>RP[g].forEach((r,i)=>mk(r[0],r[0]+'のLvを#にする',[1,5,10,25,50,100,250,500,1000,2500,5000,1e4,2.5e4,5e4,1e5],v=>S.rl[g][i]>=v,v=>v)));
+REL.forEach((r,i)=>mk(r[0],'「'+r[0]+'」をLv#にする',[1,5,10,25,50],v=>S.rel[i]>=v,v=>v));
+mk('不屈の指','星を#回磨く',GEO(3,16),v=>S.clicks>=v);mk('超新星の達人','超新星を#回起こす',GEO(2,9),v=>S.runs>=v);mk('無限の達人','インフィニティに通算#回到達する',GEO(1,8),v=>S.infAll>=v);mk('永遠の達人','エタニティに#回到達する',GEO(1,6),v=>S.eter>=v);mk('統一の達人','ユニティに#回到達する',GEO(1,5),v=>S.uni>=v);mk('黄金の達人','黄金の星を#個つかまえる',GEO(2,8),v=>S.gold>=v);mk('超越の達人','超越に#回到達する',[1,2,3,5,10,25,50,100,250,500,1000],v=>S.asc>=v,v=>v);mk('発掘の達人','遺物を#回発掘する',GEO(1,6),v=>S.exc>=v);
+mk('超越の底','超越ポイントを1e#まで貯める',R(1,500,5),v=>S.alMax>=v,v=>v);mk('暗黒の底','暗黒物質を1e#まで貯める',R(10,2000,10),v=>S.dmMax>=v,v=>v);
+mk('星屑の深淵二','今回の累計星屑を1e#に到達させる',R(400,5000,10),v=>S.tl>=v,v=>v);mk('新星の底','新星ポイントを1e#まで貯める',R(310,5000,10),v=>S.ilMax>=v,v=>v);mk('ユニティの底','ユニティポイントを1e#まで貯める',R(10,5000,10),v=>S.ulMax>=v,v=>v);mk('超新星の底','超新星ポイントを1e#まで貯める',R(500,2460,5),v=>S.elMax>=v,v=>v);mk('星核の底','星核を累計1e#個集める',R(10,5000,10),v=>S.cl>=v,v=>v);mk('産出の深淵','毎秒の産出が1e#に達する',R(10,3000,5),v=>S.dlMax>=v,v=>v);mk('倍率の深淵','全体倍率を×1e#に達する',R(10,3000,5),v=>S.gmMax>=v,v=>v);
+while(A.length<1e4)A.push(['星の記録 '+(A.length+1),'合計'+A.length+'時間遊ぶ',(n=>()=>S.pt>=n*3600)(A.length)]);A.splice(1e4)}
+const SHB=[['星屑ブースト','全体 ×10 (5分)',50,300,'gm',10],['超ブースト','全体 ×1000 (1分)',200,60,'gm',1000],['クリック祭り','クリック ×1000 (5分)',50,300,'cl',1000],['黄金の呼び声','黄金の星の出現 ×3 (10分)',80,600,'gf',3],['彗星の導き','彗星の出現と報酬 ×3 (10分)',100,600,'cm',3],['研究加速','研究ポイント ×100 (5分)',100,300,'rs',100],['暗黒ブースト','暗黒物質の生成 ×100 (5分)',100,300,'dm',100],['攻撃強化','攻撃力 ×1000 (3分)',120,180,'at',1000],['新星の祝福','新星ポイント獲得 ×10 (10分)',300,600,'ip',10],['永遠の祝福','超新星ポイント獲得 ×10 (10分)',600,600,'ep',10],['ユニティの祝福','ユニティポイント獲得 ×10 (10分)',1200,600,'un',10]];
+const SHL=[['工房の拡張','全体 ×2',100,'gm',2,3],['磨きの極意','クリック ×10',100,'cl',10,3],['剣の研磨','攻撃力 ×3',150,'at',3,3],['彗星の網','彗星の出現と報酬 ×2',200,'cm',2,4],['黄金の網','黄金の星の出現 ×2',300,'gf',2,5],['暗黒の泉','暗黒物質の生成 ×2',200,'dm',2,3],['研究の泉','研究ポイント ×2',200,'rs',2,3],['新星の泉','新星ポイント獲得 ×2',500,'ip',2,4],['永遠の泉','超新星ポイント獲得 ×2',1000,'ep',2,4],['ユニティの泉','ユニティポイント獲得 ×2',2000,'un',2,4]];
+S.shl=SHL.map((_,i)=>S.shl[i]||0);
+function exFx(o){const mul=(k,l)=>{o[k]*=10**l;o.L[k]=(o.L[k]||0)+l};mul('gm',.1*S.stageMax+.3*codexN());const t=Date.now();SHB.forEach((b,i)=>{if((S.sbuff[i]||0)>t)mul(b[4],Math.log10(b[5]))});SHL.forEach((s,i)=>{if(S.shl[i])mul(s[3],S.shl[i]*Math.log10(s[4]))})}
+EXR=1;recalcEF();
+const EN=['星喰いの影','暗黒の獣','虚空の巨人','流星の竜','混沌の王','終焉の使徒','時空の蛇','幻影の騎士','深淵の魔女','星屑の亡霊','銀河の鯨','原初の怪物'];
+const atkL=()=>Math.max(0,tick.dl||0)*.5+lg('at');
+function newEnemy(){S.emax=300+25*(S.stage-1);S.ehl=S.emax}
+function kill(){S.kills++;S.coin=Math.min(S.coin+1+Math.floor(S.stage/10),1e300);if(S.sAuto&&S.stage==S.stageMax)S.stage++;if(S.stage>S.stageMax)S.stageMax=S.stage;newEnemy()}
+function hit(d){if(d>=S.ehl-1e-9)kill();else S.ehl=lsub(S.ehl,d)}
+function battle(dt){if(!(S.emax>0))newEnemy();S.atkcd=Math.max(0,S.atkcd-dt);hit(atkL()+Math.log10(Math.max(dt,1e-6)))}
+let cmT=0,cmEl=null;
+function cometTick(dt){if(cmEl){cmEl.t-=dt;if(cmEl.t<=0){cmEl.e.remove();cmEl=null}return}cmT-=dt*EFo.cm;if(cmT>0)return;cmT=20+Math.random()*30;const e=document.createElement('button');e.className='cmt';e.textContent='☄';e.style.top=(80+Math.random()*(innerHeight-200))+'px';e.setAttribute('aria-label','彗星');e.onclick=()=>{const big=Math.random()<.1,c=(1+Math.max(0,tick.dl||0)/10)*EFo.cm*(big?10:1);S.coin=Math.min(S.coin+c,1e300);S.cmCaught++;toast('彗星をつかまえた! コイン +'+f(c)+(big?' (大彗星)':''));e.remove();cmEl=null};document.body.appendChild(e);cmEl={e,t:7}}
+function renderCm(){$('p-cm').innerHTML=`<div class='box'>彗星は20〜50秒に1回、画面を横切ります。消える前に押すとコインがもらえます(10%で大彗星、10倍)。コインはショップで使います。<br>つかまえた彗星 <b>${f(S.cmCaught)}</b> 個 ／ 1回の報酬 <b>${f((1+Math.max(0,tick.dl||0)/10)*EFo.cm)}</b> コイン ／ 出現の速さ ×${f(EFo.cm)}</div>`}
+const MF=[['星を磨く',()=>S.clicks,[1e2,1e3,1e4,1e5,1e6,1e7]],['黄金の星',()=>S.gold,[1,10,100,1e3,1e4,1e5]],['超新星',()=>S.runs,[1,10,100,1e3,1e4,1e5]],['インフィニティ',()=>S.infAll,[1,5,25,100,500,2500]],['エタニティ',()=>S.eter,[1,5,25,100,500,2500]],['ユニティ',()=>S.uni,[1,5,25,100,500,2500]],['超越',()=>S.asc,[1,3,10,30,100,300]],['ビッグバン',()=>S.bbn,[1,3,10,30,100,300]],['崩壊',()=>S.cpn,[1,3,10,30,100,300]],['彗星',()=>S.cmCaught,[1,10,50,200,1000,5000]],['討伐',()=>S.kills,[10,100,1e3,1e4,1e5,1e6]],['ステージ',()=>S.stageMax,[5,25,100,250,500,1000]],['遺物の発掘',()=>S.exc,[10,100,1e3,1e4,1e5,1e6]],['プレイ時間(時間)',()=>S.pt/3600,[1,5,24,100,500,2000]],['実績',()=>S.achN||0,[10,100,500,1000,5000,10000]],['ショップ購入',()=>S.shopN,[1,10,100,500,2000,10000]]];
+const MIS=[];MF.forEach(([n,g,ts])=>ts.forEach((t,k)=>MIS.push([n+' '+f(t),g,t,10*5**k])));
+function renderMs(){$('p-ms').innerHTML=`<div class='box' style='margin-bottom:10px'>達成したミッションを受け取るとコインがもらえます。コインはショップで使えます。<br>コイン <b>${f(S.coin)}</b> ／ 受取済み ${Object.keys(S.ms).length} / ${MIS.length}</div><div><button class='btn' data-m='all'>受け取り可能なものをすべて受け取る</button></div>`+MIS.map((m,i)=>{const cur=m[1](),ok=cur>=m[2],cl=S.ms[i];return `<div class='row ${cl?'done':ok?'gold':''}'><h3>${m[0]}</h3><p>${f(Math.min(cur,m[2]))} / ${f(m[2])} ・ 報酬 コイン ${f(m[3])}</p><button class='buy' data-m='${i}' ${cl||!ok?'disabled':''}>${cl?'受取済み':'受け取る'}</button></div>`}).join('')}
+$('p-ms').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const m=b.dataset.m,claim=i=>{if(!S.ms[i]&&MIS[i][1]()>=MIS[i][2]){S.ms[i]=1;S.coin=Math.min(S.coin+MIS[i][3],1e300)}};if(m=='all')MIS.forEach((_,i)=>claim(i));else claim(+m);renderMs()};
+function updSh(){const e=$('shb');if(!e)return;const t=Date.now();e.innerHTML=`コイン <b>${f(S.coin)}</b> ／ 購入 ${f(S.shopN)} 回`;document.querySelectorAll('#p-sh [data-c]').forEach(b=>b.disabled=S.coin<+b.dataset.c);document.querySelectorAll('#p-sh [data-b]').forEach(sp=>{const r=((S.sbuff[+sp.dataset.b]||0)-t)/1000;sp.textContent=r>0?'【効果中 残り'+Math.ceil(r)+'秒】':''})}
+function renderSh(){const hd=t=>`<h3 style='margin:16px 3px 8px'>${t}</h3>`;$('p-sh').innerHTML=`<div class='box' id='shb' style='margin-bottom:10px'></div>`+hd('一時的な強化(時間限定)')+SHB.map((b,i)=>`<div class='row'><h3>${b[0]}</h3><p>${b[1]} <span data-b='${i}'></span></p><button class='buy' data-s='b${i}' data-c='${b[2]}'>コイン ${f(b[2])}</button></div>`).join('')+hd('永続の強化(レベル上限なし)')+SHL.map((s,i)=>{const L=S.shl[i],c=s[2]*s[5]**L;return `<div class='row'><h3>${s[0]} Lv${f(L)}</h3><p>${s[1]} (現在 ×${fQ(L*Math.log10(s[4]))})</p><button class='buy' data-s='l${i}' data-c='${c}'>コイン ${f(c)}</button></div>`}).join('');updSh()}
+$('p-sh').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=b.dataset.s,i=+s.slice(1);if(s[0]=='b'){const B=SHB[i];if(S.coin>=B[2]){S.coin-=B[2];S.sbuff[i]=Math.max(Date.now(),S.sbuff[i]||0)+B[3]*1000;S.shopN++}}else{const c=SHL[i][2]*SHL[i][5]**S.shl[i];if(S.coin>=c){S.coin-=c;S.shl[i]++;S.shopN++}}recalcEF();renderSh()};
+function updWr(){const e=$('wb');if(!e)return;const mx=S.emax,pct=mx>0?Math.max(0,Math.min(100,Math.round(10**(Math.max(0,S.ehl)-mx)*100))):0,n=Math.round(pct/5);e.innerHTML=`ステージ <b>${f(S.stage)}</b> (最高 ${f(S.stageMax)}) ／ ${EN[S.stage%EN.length]}<br>HP ${fL(S.ehl)} / ${fL(S.emax)} <b>${'█'.repeat(n)}${'░'.repeat(20-n)}</b> ${pct}%<br>攻撃力 ${fL(atkL())}/秒 ／ 討伐 ${f(S.kills)} 体 ／ 全力攻撃 ${S.atkcd>0?Math.ceil(S.atkcd)+'秒':'使用可'}<br>最高到達ステージの効果: 全体 ×${fL(.1*S.stageMax)}`}
+function renderWr(){$('p-wr').innerHTML=`<div class='box' id='wb' style='margin-bottom:10px'></div><div><button class='btn' data-a='hit'>全力攻撃(100倍・10秒)</button><button class='btn' data-a='sauto' aria-pressed='${!!S.sAuto}'>自動で進む</button><button class='btn' data-a='sm'>ステージ -1</button><button class='btn' data-a='sp'>ステージ +1</button></div><p class='sub'>敵はとても強く、ユニティに到達するあたりからようやく戦えます。敵を倒すとコインがもらえます。攻撃力は産出の大きさと「攻撃力」の強化で上がります。到達したステージに応じて全体の産出も上がります。</p>`;updWr()}
+$('p-wr').onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=='hit'){if(S.atkcd<=0){hit(atkL()+2);S.atkcd=10}}else if(a=='sauto')S.sAuto=!S.sAuto;else if(a=='sm'&&S.stage>1){S.stage--;newEnemy()}else if(a=='sp'&&S.stage<S.stageMax){S.stage++;newEnemy()}renderWr()};
+const bbGL=()=>{const l=Math.max(0,S.al-100)/15+S.bamp*.69897+lg('bb');return l<12?Math.log10(Math.max(1,Math.round(10**l))):l};
+const buyBB=()=>{let c=0;while(S.bl>=S.bamp*.60206-1e-9&&c++<5000){S.bl=lsub(S.bl,S.bamp*.60206);S.bamp++}};
+function bigbang(){const gl=bbGL();S.bl=ladd(S.bl,gl);S.blMax=Math.max(S.blMax,S.bl);S.bbn++;S.al=-9;S.aamp=0;S.asu={};S.rl.asc=[0,0,0];S.ul=-9;S.uamp=0;S.unu={};S.rl.uni=[0,0,0];S.el=-9;S.eamp=0;S.epu={};S.rl.eter=[0,0,0];S.il=-9;S.ipu={};S.amp=0;S.inf=0;S.rl.inf=[0,0,0];S.rtU=0;S.rtE=0;S.rt=0;S.rn=0;recalcEF();wipe();toast('ビッグバン! 宇宙の種 +'+fL(gl))}
+function renderBB(){const ac=S.bamp*.60206;$('p-bb').innerHTML=`<div class='box' style='margin-bottom:10px'>超越ポイントが<b>1e100</b>に届くとビッグバンを起こせます。超越以下の進行をすべて失う代わりに<b>宇宙の種</b>を得ます。宇宙の種に上限はなく、全体の産出にも直接効きます。<br>宇宙の種 <b>${fL(S.bl)}</b> ／ 通算 ${S.bbn} 回 ／ 次の獲得 <b>${fL(bbGL())}</b></div><div class='row gold'><h3>ビッグバンの増幅 Lv${S.bamp}</h3><p>宇宙の種の獲得 ×5 (次のコスト ${fL(ac)})</p><button class='buy' data-q='a' ${S.bl<ac-1e-9?'disabled':''}>購入</button></div>`+rowL(BBU,S.bbu,S.bl)}
+$('p-bb').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='a')buyBB();else if(!S.bbu[q]&&S.bl>=lcOf(BBU[q])-1e-9){S.bl=lsub(S.bl,lcOf(BBU[q]));S.bbu[q]=1}recalcEF();renderBB()};
+const cpGL=()=>{const l=Math.max(0,Math.log10(1+S.bh)-50)/8+S.camp*.69897+lg('cx');return l<12?Math.log10(Math.max(1,Math.round(10**l))):l};
+const buyCP=()=>{let c=0;while(S.cpl>=S.camp*.60206-1e-9&&c++<5000){S.cpl=lsub(S.cpl,S.camp*.60206);S.camp++}};
+function collapse(){const gl=cpGL();S.cpl=ladd(S.cpl,gl);S.cplMax=Math.max(S.cplMax,S.cpl);S.cpn++;S.bh=0;S.dml=-9;S.gx=GX.map(()=>0);S.pls=PN.map(()=>0);S.plc=PN.map(()=>-1);recalcEF();toast('崩壊! 崩壊ポイント +'+fL(gl))}
+function renderCp(){const ac=S.camp*.60206,can=S.bh>=1e50;$('p-cp').innerHTML=`<div class='box' style='margin-bottom:10px'>ブラックホールの質量が<b>1e50</b>に届くと崩壊を起こせます。質量・暗黒物質・銀河・惑星の配置を失う代わりに<b>崩壊ポイント</b>を得ます。崩壊ポイントに上限はありません。<br>崩壊ポイント <b>${fL(S.cpl)}</b> ／ 通算 ${S.cpn} 回 ／ 現在の質量 ${f(S.bh)} ／ 次の獲得 <b>${fL(cpGL())}</b></div><div class='row gold'><h3>崩壊を起こす</h3><p>${can?'今すぐ崩壊できます':'質量が足りません'}</p><button class='buy' data-q='c' ${can?'':'disabled'}>崩壊</button></div><div class='row gold'><h3>崩壊の増幅 Lv${S.camp}</h3><p>崩壊ポイント獲得 ×5 (次のコスト ${fL(ac)})</p><button class='buy' data-q='a' ${S.cpl<ac-1e-9?'disabled':''}>購入</button></div>`+rowL(CPU,S.cpu,S.cpl)}
+$('p-cp').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const q=b.dataset.q;if(q=='c')collapse();else if(q=='a')buyCP();else if(!S.cpu[q]&&S.cpl>=lcOf(CPU[q])-1e-9){S.cpl=lsub(S.cpl,lcOf(CPU[q]));S.cpu[q]=1}recalcEF();renderCp()};
+if(S.emax<250){S.stage=1;S.stageMax=1;newEnemy()}
+S.pk=S.pk||{a:{},s:{},t:{},n:{},l:{},w:{}};S.rk=S.rk||[];S.de=S.de||0;
+function codexN(){return Math.max(0,Math.min(150,Math.floor(((S.achN||0)-5)/66)+1))}
+const deRate=()=>10**Math.min(Math.max(tick.dl||0,0)/40,300);
+const CODEX=[];['恒星','惑星','衛星','星雲','銀河','彗星','小惑星','パルサー','クエーサー','星団'].forEach(t=>['アルファ','ベータ','ガンマ','デルタ','イプシロン','ゼータ','エータ','シータ','イオタ','カッパ','ラムダ','ミュー','ニュー','クシー','オミクロン'].forEach(a=>CODEX.push(a+t)));
+function renderCx(){const n=codexN();$('p-cx').innerHTML=`<div class='box' style='margin-bottom:10px'>宇宙図鑑は実績の解放数で埋まります(5個、以降66個ごとに1項目)。登録された項目につき全体の産出が1項目ごとに×2になります。<br>登録 <b>${n}</b> / ${CODEX.length} ／ 全体 ×${fL(.3*n)} ／ ロケットのスロット ${3+Math.floor(n/30)}</div><div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px'>`+CODEX.map((c,i)=>`<div class='box' style='${i<n?'':'opacity:.4'}'>${i<n?c:'???'}<br><span style='font-size:13px'>実績${5+66*i}個</span></div>`).join('')+`</div>`}
+function renderSo(){const cols=['#b0a090','#e8c070','#4a90e2','#d0502a','#e0b070','#d8c890','#80d0e0','#4060e0','#c0a080','#a0a0a0','#8a6a4a','#e0e0b0','#c07a5a','#7a8aa0','#fff0a0','#ff9a30'];let o='';PN.forEach((n,p)=>{const r=12+p*8.4,on=S.pls[p];o+=`<circle cx='150' cy='150' r='${r}' fill='none' stroke='#ffffff22'/><g style='transform-origin:150px 150px;animation:orb ${12+p*7}s linear infinite'><circle cx='${150+r}' cy='150' r='${2.5+p%4}' fill='${on?cols[p%16]:'#444'}'/></g>`});$('p-so').innerHTML=`<div class='box'>解放した惑星が太陽のまわりを回ります(暗い惑星は未解放)。<svg viewBox='0 0 300 300' style='width:100%;max-width:440px;display:block;margin:10px auto'><circle cx='150' cy='150' r='8' fill='#ffcf5c'/>${o}</svg></div>`+PN.map((n,p)=>`<div class='row ${S.pls[p]?'':'lock'}'><h3>${n}</h3><p>${S.pls[p]?(S.plc[p]>=0?CON[S.plc[p]][0]+'を配置中':'星座は未配置'):'未解放'}</p></div>`).join('')}
+const PKS=[['a','宇宙飛行士',AST,'コイン'],['s','宇宙ステーション',STN,'コイン'],['t','衛星',SAT,'暗黒物質'],['n','星雲',NEB,'研究ポイント'],['l','異星人との交流',ALN,'ダークエネルギー'],['w','宇宙の法則',LAW,'ダークエネルギー']];
+const pkCur=k=>k=='n'?S.rsp:k=='l'||k=='w'?S.de:S.coin;
+function updPk(){const e=$('pkb');if(!e)return;e.innerHTML=`コイン <b>${f(S.coin)}</b> ／ 暗黒物質 <b>${fL(S.dml)}</b> ／ 研究ポイント <b>${f(S.rsp)}</b> ／ ダークエネルギー <b>${f(S.de)}</b> (毎秒 +${f(deRate())})`;document.querySelectorAll('#p-pk .buy').forEach(b=>{if(b.hasAttribute('data-done'))return;const k=b.dataset.k;b.disabled=k=='t'?S.dml<+b.dataset.l-1e-9:pkCur(k)<+b.dataset.c})}
+function renderPk(){$('p-pk').innerHTML=`<div class='box' id='pkb' style='margin-bottom:10px'></div>`+PKS.map(([k,n,L,cur])=>`<h3 style='margin:16px 3px 8px'>${n}(${L.length}種類) ― ${cur}で購入</h3>`+L.map((p,i)=>{const own=S.pk[k][i];return `<div class='row ${own?'done':''}'><h3>${p[0]}</h3><p>${p[1]}</p><button class='buy' data-k='${k}' data-i='${i}' ${k=='t'?`data-l='${p[5]}'`:`data-c='${p[2]}'`} ${own?'data-done=1 disabled':''}>${own?'取得済み':k=='t'?fL(p[5]):f(p[2])}</button></div>`}).join('')).join('');updPk()}
+$('p-pk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.k,i=+b.dataset.i,P=PKS.find(x=>x[0]==k)[2][i];if(S.pk[k][i])return;if(k=='t'){if(S.dml<P[5]-1e-9)return;S.dml=lsub(S.dml,P[5])}else{if(pkCur(k)<P[2])return;if(k=='n')S.rsp-=P[2];else if(k=='l'||k=='w')S.de-=P[2];else S.coin-=P[2]}S.pk[k][i]=1;recalcEF();renderPk()};
+const DST=['月面基地','金星の雲','火星のオアシス','小惑星帯','木星の大赤现','土星の環','天王星の氷','海王星の嵐','冥王星の影','オールトの雲','アルファ・ケンタウリ','ベテルギウス','ペルセウス腕','銀河中心','アンドロメダ','宇宙の果て'],DUR=[30,60,120,300,600,900,1800,3600,7200,14400,21600,43200,86400,172800,345600,604800];
+const rkSlots=()=>3+Math.floor(codexN()/30);
+function rocketTick(){const t=Date.now();S.rk=S.rk.filter(r=>{if(r.e>t)return true;const dl=Math.max(0,tick.dl||0),c=(1+dl/10)*4**r.d;S.coin=Math.min(S.coin+c,1e300);S.dml=ladd(S.dml,.7*r.d+Math.log10(1+dl));toast('探査成功: '+DST[r.d]+' コイン +'+f(c));return false})}
+function warp(sec){add(dps()*sec);S.tl=ladd(S.tl,(tick.dl||0)+Math.log10(sec));S.dml=ladd(S.dml,dmL()+Math.log10(sec));S.rsp=Math.min(S.rsp+rsRate()*sec,1e300);S.de=Math.min(S.de+deRate()*sec,1e300);toast('時空を跳躍! '+fT(sec)+'分の産出を得ました')}
+function updRk(){const e=$('rkl');if(!e)return;const t=Date.now();e.innerHTML=`ロケット ${S.rk.length} / ${rkSlots()} ／ コイン ${f(S.coin)}<br>`+(S.rk.map(r=>`${DST[r.d]} 残り ${fT(Math.max(0,(r.e-t)/1000))}`).join('<br>')||'発射中のロケットはありません')+`<br>流星群で拾った数 ${f(S.meteors)} ／ UFOをつかまえた数 ${f(S.ufos)}`;document.querySelectorAll('#p-rk [data-w]').forEach(b=>b.disabled=S.coin<+b.dataset.w);document.querySelectorAll('#p-rk [data-d]').forEach(b=>b.disabled=S.rk.length>=rkSlots())}
+function renderRk(){$('p-rk').innerHTML=`<div class='box' id='rkl' style='margin-bottom:10px'></div><h3 style='margin:12px 3px'>ロケット探査 ― 宇宙の果てまで飛ばして、コインと暗黒物質を集めます</h3>`+DST.map((n,i)=>`<div class='row'><h3>${n}</h3><p>所要 ${fT(DUR[i])} ／ 報酬 コイン ×${f(4**i)}級・暗黒物質</p><button class='buy' data-d='${i}'>発射</button></div>`).join('')+`<h3 style='margin:16px 3px 8px'>時空の跳躍(ワープ) ― コインで時間を進めます</h3><div><button class='btn' data-s='3600' data-w='200'>1時間 (コイン 200)</button><button class='btn' data-s='21600' data-w='2000'>6時間 (コイン 2000)</button><button class='btn' data-s='86400' data-w='20000'>24時間 (コイン 2万)</button></div><p class='sub'>流星群(約1.5分ごと)とUFO(約3分ごと)も画面に現れます。押すとコインがもらえます。</p>`;updRk()}
+$('p-rk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.d!=null){if(S.rk.length<rkSlots())S.rk.push({d:+b.dataset.d,e:Date.now()+DUR[+b.dataset.d]*1000})}else if(b.dataset.w!=null){if(S.coin>=+b.dataset.w){S.coin-=+b.dataset.w;warp(+b.dataset.s)}}updRk()};
+let msT=60,ufT=120,skyEls=[];
+function mk1(cls,ch,life,i){const e=document.createElement('button');e.className=cls;e.textContent=ch;e.setAttribute('aria-label',cls=='ufo'?'UFO':'流星');if(cls=='ufo'){e.style.top=(100+Math.random()*innerHeight*.5)+'px'}else{e.style.left=(5+Math.random()*85)+'vw';e.style.animationDelay=(i*.6)+'s'}e.onclick=()=>{const c=(1+Math.max(0,tick.dl||0)/10)*(cls=='ufo'?20:.5)*EFo.cm;S.coin=Math.min(S.coin+c,1e300);if(cls=='ufo'){S.ufos++;const k=Math.floor(Math.random()*SHB.length);S.sbuff[k]=Math.max(Date.now(),S.sbuff[k]||0)+60000;toast('UFO! コイン +'+f(c)+' と '+SHB[k][0]+'(60秒)')}else S.meteors++;e.remove()};document.body.appendChild(e);skyEls.push({e,t:life+i*.6})}
+function skyTick(dt){skyEls=skyEls.filter(o=>{o.t-=dt;if(o.t<=0){o.e.remove();return false}return true});msT-=dt;if(msT<=0){msT=90+Math.random()*60;for(let i=0;i<8;i++)mk1('mt','✦',6,i)}ufT-=dt;if(ufT<=0){ufT=120+Math.random()*120;mk1('ufo','🛸',10,0)}}
+{const cv=$('bg'),cx=cv.getContext&&cv.getContext('2d');if(cx){const R=()=>{cv.width=innerWidth;cv.height=innerHeight};R();addEventListener('resize',R);const ST=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),s:1+Math.floor(Math.random()*2),p:Math.random()*6.28,v:.5+Math.random()*2})),SH=[];const draw=t=>{cx.clearRect(0,0,cv.width,cv.height);for(const s of ST){cx.globalAlpha=.25+.5*Math.abs(Math.sin(t/1000*s.v+s.p));cx.fillStyle='#cfd8ff';cx.fillRect(Math.floor(s.x*cv.width),Math.floor(s.y*cv.height),s.s*2,s.s*2)}if(Math.random()<.004)SH.push({x:Math.random()*cv.width,y:Math.random()*cv.height*.5,l:0});for(let i=SH.length-1;i>=0;i--){const m=SH[i];m.l+=1;cx.globalAlpha=Math.max(0,1-m.l/40);cx.fillStyle='#fff';for(let k=0;k<8;k++)cx.fillRect(Math.floor(m.x+m.l*6-k*6),Math.floor(m.y+m.l*3-k*3),4,4);if(m.l>40)SH.splice(i,1)}cx.globalAlpha=1};if(typeof matchMedia!='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches)draw(0);else setInterval(()=>draw(Date.now()),66)}}
+// セーブ
+const save=()=>{S.last=now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+$('ex').onclick=()=>{save();$('ta').value=btoa(JSON.stringify(S));$('ta').select()};
+$('im').onclick=()=>{try{S=Object.assign(def(),JSON.parse(atob($('ta').value.trim())));S.n=G.map((_,i)=>S.n[i]||0);upKey='';achN=-1;toast('読み込みました')}catch(e){toast('読み込めません。書き出したデータをそのまま貼り付けてください')}};
+let rsA=0;$('rs').onclick=()=>{if(!rsA){rsA=1;$('rs').textContent='もう一度押すと全消去';setTimeout(()=>{rsA=0;$('rs').textContent='全消去'},3000);return}S=def();upKey='';achN=-1;save();location.reload()};
+addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+// ドット絵の星
+{const N=25,c=N/2,cy=c+1.2,R=12,r=5,P=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r:R;P.push([c+q*Math.cos(a),cy+q*Math.sin(a)])}
+const ins=(x,y)=>{let w=false;for(let i=0,j=9;i<10;j=i++){const[a,b]=P[i],[p,q]=P[j];if((b>y)!=(q>y)&&x<(p-a)*(y-b)/(q-b)+a)w=!w}return w};
+const F=[];for(let y=0;y<N;y++){F[y]=[];for(let x=0;x<N;x++)F[y][x]=ins(x+.5,y+.5)}
+let s='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(F[y][x]){const e=!F[y-1]?.[x]||!F[y+1]?.[x]||!F[y][x-1]||!F[y][x+1],d=Math.hypot(x+.5-c,y+.5-cy);s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${e?'#8a4a0c':d<3?'#fff4b8':x+y<N-1?'#ffcf5c':'#e29a2e'}"/>`}
+$('star').innerHTML=`<svg viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges" aria-hidden="true">${s}</svg>`}
+// クリック
+$('star').onclick=e=>{const v=cval();add(v);S.clicks++;const s=document.createElement('div');s.className='fl';s.textContent='+'+f(v);s.style.left=(e.clientX||innerWidth/2)-12+'px';s.style.top=(e.clientY||200)-20+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),900)};
+// 黄金の星
+let gt=now()+(S.pu[1]?30:60)*1e3+Math.random()*3e4,ge=null;
+function goldTick(){if(ge){if(now()>ge.x){ge.e.remove();ge=null;gt=now()+(S.pu[1]?.5:1)*(60+Math.random()*60)*1e3/EFo.gf}return}
+if(now()<gt)return;const e=document.createElement('button');e.id='g';e.textContent='★';e.setAttribute('aria-label','黄金の星');e.style.left=10+Math.random()*(innerWidth-90)+'px';e.style.top=80+Math.random()*(innerHeight-180)+'px';
+e.onclick=()=>{S.gold++;const r=Math.random(),D=dps();if(r<.5){const x=Math.max(D*600,100)*EFo.gb;add(x);toast('黄金の星! 星屑 +'+f(x))}else if(r<.8){S.buff.x7=now()+3e4;toast('黄金の星! 30秒間、産出 ×7')}else{S.buff.cl=now()+15e3;toast('黄金の星! 15秒間、クリック ×77')}e.remove();ge=null;gt=now()+(S.pu[1]?.5:1)*(60+Math.random()*60)*1e3/EFo.gf};
+document.body.appendChild(e);ge={e,x:now()+13e3}}
+// 毎フレームの更新
+let lt=now(),ab=0;
+function tick(){const t=now(),dt=Math.min((t-lt)/1e3,60);lt=t;recalcEF();tick.dl=dpsL();S.tl=ladd(S.tl,tick.dl+Math.log10(Math.max(dt,1e-6)));add(dps()*dt);goldTick();
+if(S.pu[2]&&!S.off.fac&&(ab+=dt)>=1){ab=0;G.forEach((_,i)=>{if(S.d>=cost(i,1))buy(i)})}
+if(S.ipu[1]&&!S.off.nova&&(tick.an=(tick.an||0)+dt)>=1){tick.an=0;if(gainL()>=Math.max(0,S.cl))nova(1)}
+if(S.epu[2]&&!S.off.amp&&(tick.ae=(tick.ae||0)+dt)>=1){tick.ae=0;buyIP()}
+if(EFo.ak&&!S.off.ak){add(cval()*EFo.ak*dt);S.clicks+=EFo.ak*dt}
+if(EFo.au&&!S.off.up&&(tick.au=(tick.au||0)+dt)>=1){tick.au=0;for(const u of UP)if(!S.up[u.id]&&u.v()&&S.d>=u.c){S.d-=u.c;S.up[u.id]=1;upKey=''}}
+if(EFo.ai&&!S.off.ipu&&(tick.ai=(tick.ai||0)+dt)>=1){tick.ai=0;IPU.forEach((u,i)=>{const lc=u[5]??Math.log10(u[2]);if(!S.ipu[i]&&S.il>=lc-1e-9){S.il=lsub(S.il,lc);S.ipu[i]=1}})}
+if(EFo.ae&&!S.off.eter&&S.il>=308)eternity();
+if(S.tl>=S.itg&&S.ipu[3]&&!S.off.inf)infinity();
+S.ilMax=Math.max(S.ilMax,S.il);
+{const L=AU.filter(a=>a[2]()),k=L.map(a=>a[0]+!S.off[a[0]]).join()+S.itg;if(tick.ka!=k){tick.ka=k;$('au').hidden=!L.length;$('au').innerHTML='自動化 (押すとON/OFF切替)<div>'+L.map(a=>`<button class='btn' data-a='${a[0]}' aria-pressed='${!S.off[a[0]]}'>${a[1]} ${S.off[a[0]]?'OFF':'ON'}</button>`).join('')+(S.ipu[3]?`<button class='btn' data-a='itg'>自動インフィニティ目標 e${S.itg}</button>`:'')+'</div>'}}
+{const pm=$('pm'),m=S.al>=100?'b':S.ul>=500?'a':S.el>=2466?'u':S.il>=308?'e':S.tl>=308?'i':'';pm.hidden=!m;pm.dataset.m=m;if(m)pm.textContent=m=='b'?'ビッグバンを起こす(宇宙の種 +'+fL(bbGL())+')':m=='a'?'超越に到達する(超越ポイント +'+fL(apGL())+')':m=='u'?'ユニティに到達する(ユニティポイント +'+fL(unGL())+')':m=='e'?'エタニティに到達する(超新星ポイント +'+fL(epGL())+')':'インフィニティに到達する(新星ポイント +'+fL(ipGL())+')'}
+battle(dt);cometTick(dt);S.de=Math.min(S.de+deRate()*dt,1e300);rocketTick();skyTick(dt);S.rsp=Math.min(S.rsp+rsRate()*dt,1e300);S.dml=ladd(S.dml,dmL()+Math.log10(Math.max(dt,1e-6)));if(S.bhAuto&&(tick.bh=(tick.bh||0)+dt)>=1){tick.bh=0;const x=S.d*.1;S.bh=Math.min(S.bh+x,1.7e308);S.d-=x}
+T={dps:dps(),gm:gM(),cv:cval()};S.pt+=dt;S.rt+=dt;S.rtE+=dt;S.rtU+=dt;S.elMax=Math.max(S.elMax,S.el);S.ulMax=Math.max(S.ulMax,S.ul);S.dlMax=Math.max(S.dlMax,tick.dl);S.gmMax=Math.max(S.gmMax,gML());S.dmMax=Math.max(S.dmMax,S.dml);S.alMax=Math.max(S.alMax,S.al);
+if((tick.ac=(tick.ac||0)+1)%5==0){A.forEach((a,i)=>{if(!S.ach[i]&&a[2]()){S.ach[i]=1;S.achN=(S.achN||0)+1;toast('実績解放: '+a[0])}})}
+$('d').textContent=f(S.d);$('ps').textContent='毎秒 '+(tick.dl>300?fL(tick.dl):f(dps()))+'  ／ クリック '+fQ(cvL());document.title=f(S.d)+' - Stella idle Clicker';
+const buffs=[S.buff.x7>t?'産出×7 残り'+Math.ceil((S.buff.x7-t)/1e3)+'秒':'',S.buff.cl>t?'クリック×77 残り'+Math.ceil((S.buff.cl-t)/1e3)+'秒':''].filter(Boolean).join(' / ');
+$('st').innerHTML=`全体倍率 <b>×${fQ(gML())}</b> ／ 星核 <b>${fL(S.cl)}</b>${S.infAll?` ／ 新星ポイント <b>${fL(S.il)}</b>`:''}${S.eter?` ／ 超新星ポイント <b>${fL(S.el)}</b>`:''}${S.uni?` ／ ユニティポイント <b>${fL(S.ul)}</b>`:''}${S.asc?` ／ 超越ポイント <b>${fL(S.al)}</b>`:''}${S.bbn?` ／ 宇宙の種 <b>${fL(S.bl)}</b>`:''}${S.coin?` ／ コイン <b>${f(S.coin)}</b>`:''}<br>今回の累計 <b>${fL(S.tl)}</b> ／ 通算 <b>${f(S.all)}</b><br>プレイ時間 <b>${fT(S.pt)}</b><br>クリック <b>${Math.floor(S.clicks)}</b> 回 ／ 黄金の星 <b>${S.gold}</b> 個 ／ 超新星 <b>${S.runs}</b> 回`+(buffs?`<br><b style="color:var(--au)">${buffs}</b>`:'')+(offMsg?`<br>${offMsg}`:'');
+if(tab=='gen')G.forEach((g,i)=>{const k=kOf(i),c=cost(i,k),ms=MS.find(x=>x>S.n[i]);$('o'+i).textContent='× '+S.n[i];
+$('e'+i).textContent=`1基 ${f(g[2]*genM(i)*gM())}/秒 ・ 計 ${f(g[2]*genM(i)*gM()*S.n[i])}/秒`+(ms?` ・ ${ms}基で ×2`:'');
+const b=$('r'+i).querySelector('.buy');b.textContent=`+${k} / ${f(c)}`;b.disabled=S.d<c;$('r'+i).classList.toggle('lock',S.d<G[i][1]*.5&&!S.n[i]);$('r'+i).hidden=!(i<2||S.n[i-1]||S.n[i]||S.all>=G[i][1]*.3)});
+if(tab=='up'){renderUp();$('p-up').querySelectorAll('.buy').forEach(b=>b.disabled=S.d<UP.find(u=>u.id==b.dataset.u).c)}
+if(tab=='pre'&&!armed){const k=fL(gainL())+'|'+fL(lsub(S.cl,S.spl));if(tick.k!=k){tick.k=k;renderPre()}}
+if(tab=='ach'){const k=(S.achN||0)+'|'+achPg+'|'+achFl;if(tick.kA!=k){tick.kA=k;renderAch()}}if(tab=='inf'){const k=[fL(S.il),S.amp,JSON.stringify(S.ipu),fL(ipGL())].join();if(tick.ki!=k){tick.ki=k;renderInf()}}if(tab=='pk'){const k=JSON.stringify(S.pk);if(tick.kpk!=k){tick.kpk=k;renderPk()}updPk()}if(tab=='rk'){if(!tick.krk){tick.krk=1;renderRk()}updRk()}if(tab=='cx'){const k=codexN()+'|'+(S.achN||0);if(tick.kcx!=k){tick.kcx=k;renderCx()}}if(tab=='so'){const k=S.pls.join('')+S.plc.join(',');if(tick.kso!=k){tick.kso=k;renderSo()}}
+if(tab=='cm'){const k=S.cmCaught+'|'+fQ(Math.max(0,tick.dl||0));if(tick.kc2!=k){tick.kc2=k;renderCm()}}if(tab=='bb'){const k=fL(S.bl)+'|'+S.bamp+JSON.stringify(S.bbu)+fL(S.al)+fL(bbGL());if(tick.kb!=k){tick.kb=k;renderBB()}}if(tab=='ms'){const k=MIS.filter(m=>m[1]()>=m[2]).length+'|'+Object.keys(S.ms).length;if(tick.km!=k){tick.km=k;renderMs()}}if(tab=='sh'){if(!tick.ksh){tick.ksh=1;renderSh()}updSh()}if(tab=='wr'){if(!tick.kw){tick.kw=1;renderWr()}updWr()}if(tab=='cp'){const k=fL(S.cpl)+'|'+S.camp+JSON.stringify(S.cpu)+fL(Math.log10(1+S.bh))+fL(cpGL());if(tick.kp!=k){tick.kp=k;renderCp()}}
+if(tab=='asc'){const k=fL(S.al)+'|'+S.aamp+JSON.stringify(S.asu)+fL(S.ul)+fL(apGL());if(tick.kS!=k){tick.kS=k;renderAsc()}}if(tab=='ex'){const k=JSON.stringify([S.bhu,S.tech,S.rel,S.exc]);if(tick.kx!=k){tick.kx=k;renderEx()}updEx()}if(tab=='sk'){const k=S.skin+'|'+S.title+'|'+(S.achN||0);if(tick.kk!=k){tick.kk=k;renderSk()}}if(tab=='rp'){const k=JSON.stringify(S.rl)+fL(lsub(S.cl,S.spl))+fL(S.il)+fL(S.el)+fL(S.ul);if(tick.kr!=k){tick.kr=k;renderRP()}}if(tab=='cos'){const k=JSON.stringify([S.pls,S.plc,S.cons,S.bhAuto,S.gx]);if(tick.kc!=k){tick.kc=k;renderCos()}updCos()}if(tab=='uni'){const k=[fL(S.ul),S.uamp,JSON.stringify(S.unu),fL(unGL())].join();if(tick.ku!=k){tick.ku=k;renderUni()}}if(tab=='eter'){const k=[fL(S.el),S.eamp,JSON.stringify(S.epu),fL(epGL())].join();if(tick.ke!=k){tick.ke=k;renderEter()}}}
+// オフライン分の加算
+{const off=Math.min((now()-S.last)/1e3,86400);if(off>60){const x=dps()*off*(S.pu[5]||EFo.of?1:.5);add(x);offMsg='おかえりなさい。放置中に星屑 '+f(x)+' を稼ぎました'}}
+renderPre();renderUp();renderAch();renderInf();renderEter();renderCos();drawStar();setTitle();
+setInterval(tick,100);setInterval(save,10000);tick();
+</script></body></html>
